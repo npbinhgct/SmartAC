@@ -481,11 +481,13 @@ input[type=text]{width:100%}
  <div class="sheet" id="sFanAuto" role="dialog" aria-modal="true" aria-labelledby="hFanAuto"><div class="grip"></div><div class="sh"><h2 id="hFanAuto">Quạt tự động</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
   <div class="fld"><label for="faOn">Bật quạt tự động<span class="d">Máy lạnh chạy thì quạt chạy theo, máy lạnh tắt thì quạt tắt</span></label><label class="sw"><input type="checkbox" id="faOn"><span></span></label></div>
   <div class="sep"></div>
-  <div class="fld"><label>Máy lạnh tắt: bật quạt khi cảm giác từ<span class="d">Chỉ khi có người ở nhà</span></label><div class="stp"><button class="sq sm" type="button" id="faT1-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="faT1">--</b><button class="sq sm" type="button" id="faT1+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
+  <div class="fld"><label>Máy lạnh tắt: bật quạt khi cảm giác từ</label><div class="stp"><button class="sq sm" type="button" id="faT1-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="faT1">--</b><button class="sq sm" type="button" id="faT1+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
   <div class="fld"><label>Tắt quạt khi cảm giác dưới</label><div class="stp"><button class="sq sm" type="button" id="faT0-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="faT0">--</b><button class="sq sm" type="button" id="faT0+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
   <div class="sep"></div>
   <div class="fld"><label>Mức gió trong giờ ngủ<span class="d">Kèm gió liên tục (cần bật Chế độ ngủ)</span></label><div class="stp"><button class="sq sm" type="button" id="faLv-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="faLv">--</b><button class="sq sm" type="button" id="faLv+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
-  <p class="note plain"><svg class="i"><use href="#i-info"/></svg><span>Vắng nhà thì tắt quạt. Bạn bấm quạt bằng tay (app hoặc remote quạt) thì quạt tự động tạm dừng như máy lạnh.</span></p>
+  <div class="sep"></div>
+  <div class="lab">Khi vắng nhà</div><div class="pills" id="faAway"></div>
+  <p class="note plain"><svg class="i"><use href="#i-info"/></svg><span>Quạt tự động có công tắc riêng, chạy cả khi tắt Chế độ thông minh của máy lạnh. Bạn bấm quạt bằng tay (app hoặc remote quạt) thì quạt tự động tạm dừng như máy lạnh.</span></p>
   <p class="msg"></p><div class="ft"><button class="btn" type="button" data-close>Hủy</button><button class="btn pri" type="button" data-save>Lưu</button></div></div>
 
  <div class="sheet" id="sMold" role="dialog" aria-modal="true" aria-labelledby="hMold"><div class="grip"></div><div class="sh"><h2 id="hMold">Chống nấm mốc</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
@@ -679,7 +681,7 @@ function fanDraw(s){const f=s.fanDev;$('fanCard').hidden=!f;if(!f)return;
  $('fLR').classList.toggle('on',on&&!!f.lr);$('fUD').classList.toggle('on',on&&!!f.ud);
  $('fLR').disabled=!on||!has('lr');$('fUD').disabled=!on||!has('ud');
  $('fTon').disabled=!has('ton');$('fToff').disabled=!has('toff');
- $('fWhy').textContent=f.auto?'Tự động: '+(f.why||'--'):'Quạt tự động đang tắt (bật ở tab Tự động).';
+ $('fWhy').textContent=f.auto?'Tự động: '+(f.why||'--'):'Quạt tự động đang tắt (bật ở tab Tự động → Quạt tự động).';
  $('fFix').textContent='Quạt thật đang '+(on?'tắt':'chạy')+' mà app ghi '+(on?'đang chạy':'đang tắt')+'? Bấm để sửa'}
 // (1.6) Mức gió: số trên app đổi ngay; các lần bấm liền nhau (trong 0,6 giây) gom thành 1 lệnh "tăng / giảm n nấc"
 let fD=0,fDt=0,fTgt=null,fTgtTo=0;
@@ -813,7 +815,7 @@ const OPEN={
   const vis=x=>{$('aTempF').hidden=x!='2';$('aDryF').hidden=x!='1'};opts($('awayOpts'),AWAY,+C.awayMode,vis);vis(String(C.awayMode));
   stepper('aT',C.awayTemp,24,30,1,v=>v+'°C');stepper('aD',C.awayDryOn,50,95,5,v=>v+'%')},
  sFanAuto:()=>{$('faOn').checked=!!C.fanAuto;stepper('faT1',C.fanOnT||29,24,35,1,deg);stepper('faT0',C.fanOffT||28,20,34,1,deg);
-  stepper('faLv',C.fanSleepLv||4,1,(S.fanDev&&S.fanDev.lv)||12,1,v=>'Mức '+v)},
+  stepper('faLv',C.fanSleepLv||4,1,(S.fanDev&&S.fanDev.lv)||12,1,v=>'Mức '+v);pills($('faAway'),[[0,'Tắt quạt'],[1,'Vẫn chạy theo nhiệt độ']],+C.fanAway||0)},
  sMold:()=>{$('mOn').checked=!!C.moldOn;const L=[5,10,15,20,30].map(m=>[m,m+' phút']);if(!L.find(x=>x[0]==C.moldMin))L.push([C.moldMin,C.moldMin+' phút']);pills($('mMin'),L,C.moldMin)},
  sPause:()=>{const L=[[0,'Không tạm dừng'],[15,'15 phút'],[30,'30 phút'],[60,'1 giờ'],[120,'2 giờ']];if(!L.find(x=>x[0]==C.pauseMin))L.push([C.pauseMin,C.pauseMin+' phút']);pills($('pMin'),L,C.pauseMin);
   const G=[1,3,5,10].map(m=>[m,m+' phút']);if(!G.find(x=>x[0]==C.gapMin))G.push([C.gapMin,C.gapMin+' phút']);pills($('pGap'),G,C.gapMin)},
@@ -845,7 +847,7 @@ const SAVE={
  sAway:s=>save({...($('aOn').checked?{}:{away:false}),awayMode:+$('awayOpts').dataset.v,awayTemp:+$('aT').dataset.v,awayDryOn:+$('aD').dataset.v,
   autoAway:$('aOn').checked,phones:$('aPh').value.trim(),awayAfter:+$('aAfter').dataset.v},s),
  sFanAuto:s=>{const t1=+$('faT1').dataset.v,t0=+$('faT0').dataset.v;if(t0>=t1){s.querySelector('.msg').textContent='Nhiệt độ tắt quạt phải thấp hơn nhiệt độ bật quạt';return}
-  save({fanAuto:$('faOn').checked,fanOnT:t1,fanOffT:t0,fanSleepLv:+$('faLv').dataset.v},s)},
+  save({fanAuto:$('faOn').checked,fanOnT:t1,fanOffT:t0,fanSleepLv:+$('faLv').dataset.v,fanAway:+$('faAway').dataset.v},s)},
  sMold:s=>save({moldOn:$('mOn').checked,moldMin:+$('mMin').dataset.v},s),
  sPause:s=>save({pauseMin:+$('pMin').dataset.v,gapMin:+$('pGap').dataset.v},s),
  sOn:s=>save({winStart:$('onT').dataset.v,onWeek:+$('onDays').dataset.v},s),
@@ -902,7 +904,7 @@ function fill(){if(C.autoOn==null)return;
  $('dAway').textContent='Khi không ai ở nhà: '+(am==2?'chạy tiết kiệm '+C.awayTemp+'°C':am==1?'chỉ hút ẩm khi độ ẩm từ '+C.awayDryOn+'%':'tắt máy');$('icAway').className='ic'+(C.autoAway?'':' off');
  $('icFanAuto').closest('.row').hidden=C.fanAuto==null;   // firmware cũ hơn 1.7: chưa có quạt tự động
  $('vFanAuto').textContent=C.fanAuto?'Bật':'Tắt';$('icFanAuto').className='ic'+(C.fanAuto?'':' off');
- $('dFanAuto').textContent='Chạy cùng máy lạnh · máy lạnh tắt thì bật quạt khi cảm giác từ '+C.fanOnT+'°C · giờ ngủ mức '+C.fanSleepLv;
+ $('dFanAuto').textContent='Chạy cùng máy lạnh · máy lạnh tắt thì bật quạt khi cảm giác từ '+C.fanOnT+'°C · giờ ngủ mức '+C.fanSleepLv+(C.fanAway==null?'':' · vắng nhà '+(+C.fanAway?'vẫn chạy':'tắt quạt'));
  $('vMold').textContent=C.moldOn?C.moldMin+' phút':'Tắt';$('icMold').className='ic'+(C.moldOn?'':' off');
  $('vPause').textContent=C.pauseMin?(C.pauseMin>=60&&C.pauseMin%60==0?C.pauseMin/60+' giờ':C.pauseMin+' phút'):'Không';
  $('vTg').textContent=!C.tgOn?'Chưa cài':TGM[+C.tgMode][1];$('vTg').parentNode.className='v'+(C.tgOn?'':' mut');$('icTg').className='ic'+(C.tgOn&&+C.tgMode?'':' off');
