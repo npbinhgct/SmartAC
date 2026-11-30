@@ -687,8 +687,8 @@ async function trLoad(){if(!cur||cur.id!='sTram')return;const was=TR&&TR.pairing
  if(was&&!TR.pairing&&TR.online)toast('Đã ghép trạm',3000);trDraw()}
 async function trPost(o){try{const r=await api('POST','/api/tram',JSON.stringify(o));if(!r.ok)throw new Error(await r.text());TR=await r.json();trDraw();st()}
  catch(e){toast(e.message&&e.message!='Failed to fetch'?e.message:'Chỉ làm được trong WiFi nhà',4000)}}
-$('trPair').onclick=()=>trPost({pair:1});
-twice($('trUnpair'),'Bấm lần nữa để bỏ ghép trạm',()=>trPost({unpair:1}));
+$('trPair').onclick=()=>trPost({pair:true});
+twice($('trUnpair'),'Bấm lần nữa để bỏ ghép trạm',()=>trPost({unpair:true}));
 // ---- (1.5) Quạt điều khiển bằng hồng ngoại ----
 const FK=['power','up','down','cont','nat','all','lr','ud','ton','toff'],
  FKN=['Nguồn','Gió mạnh hơn','Gió yếu hơn','Gió liên tục','Gió tự nhiên','Gió mọi hướng','Đảo trái – phải','Đảo lên – xuống','Hẹn bật','Hẹn tắt'],
@@ -720,7 +720,7 @@ function fanBump(d){const f=S.fanDev;if(!f||!f.on)return;const cur=fanShowSp(f),
 $('fPwr').onclick=()=>fanCmd({k:'power'});$('fUp').onclick=()=>fanBump(1);$('fDn').onclick=()=>fanBump(-1);
 ['fLR','fUD','fTon','fToff'].forEach(id=>$(id).onclick=()=>fanCmd({k:$(id).dataset.k}));
 $('fMd').querySelectorAll('button').forEach(b=>b.onclick=()=>fanCmd({k:b.dataset.k}));
-twice($('fFix'),'Bấm lần nữa để sửa (không phát lệnh tới quạt)',()=>fanCmd({fix:1}));
+twice($('fFix'),'Bấm lần nữa để sửa (không phát lệnh tới quạt)',()=>fanCmd({fix:true}));
 let FI=null,fiT=0;
 function fiDraw(){const f=FI;if(!f)return;const w=f.learn>=0;
  $('fiWait').hidden=!w;if(w)$('fiWaitTx').innerHTML='Đang chờ nút <b>'+FKN[f.learn]+'</b>… còn '+f.left+' giây';
