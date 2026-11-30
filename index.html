@@ -315,8 +315,8 @@ input[type=text]{width:100%}
    <div class="seg" id="fMd" style="margin-top:8px"><button type="button" data-k="cont">Liên tục</button><button type="button" data-k="nat">Tự nhiên</button><button type="button" data-k="all">Mọi hướng</button></div>
    <div class="lab" style="margin-top:14px">Đảo gió</div>
    <div class="chips" style="margin-top:8px"><button type="button" id="fLR" data-k="lr"><svg class="i"><use href="#i-swing"/></svg><span id="fLRt">Trái – phải</span></button><button type="button" id="fUD" data-k="ud"><svg class="i"><use href="#i-swing"/></svg>Lên – xuống</button></div>
-   <div class="lab" style="margin-top:14px">Hẹn giờ trên quạt (mỗi lần bấm = 1 lần bấm remote)</div>
-   <div class="chips" style="margin-top:8px"><button type="button" id="fTon" data-k="ton"><svg class="i"><use href="#i-clock"/></svg>Hẹn bật</button><button type="button" id="fToff" data-k="toff"><svg class="i"><use href="#i-clock"/></svg>Hẹn tắt</button></div>
+   <div class="lab" style="margin-top:14px">Hẹn giờ trên quạt (mỗi lần bấm: không hẹn → 2h → 4h → 8h)</div>
+   <div class="chips" style="margin-top:8px"><button type="button" id="fTon" data-k="ton"><svg class="i"><use href="#i-clock"/></svg><span id="fTont">Hẹn bật</span></button><button type="button" id="fToff" data-k="toff"><svg class="i"><use href="#i-clock"/></svg><span id="fTofft">Hẹn tắt</span></button></div>
    <p class="more" style="margin-top:12px" id="fWhy">Bấm remote quạt thì app cũng tự cập nhật theo.</p>
    <button class="fFix" id="fFix" type="button">--</button>
   </div>
@@ -708,7 +708,10 @@ function fanDraw(s){if(s.tram!=null){$('dTram').textContent=s.tram>0?'Đang liê
  $('fMd').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',on&&f.md==i);b.disabled=!on||!has(b.dataset.k)});
  $('fLR').classList.toggle('on',on&&!!f.lr);$('fLRt').textContent='Trái – phải'+(on&&f.lr?' '+([0,60,90,120][f.lr]||'')+'°':'');$('fUD').classList.toggle('on',on&&!!f.ud);
  $('fLR').disabled=!on||!has('lr');$('fUD').disabled=!on||!has('ud');
- $('fTon').disabled=!has('ton');$('fToff').disabled=!has('toff');
+ const ft=(t,lv,s)=>t+(lv?' '+[0,2,4,8][lv]+'h'+(s>0?'<small style="display:block;font-size:13px;opacity:.75">còn '+Math.floor(s/3600)+' giờ '+String(Math.floor(s%3600/60)).padStart(2,'0')+' phút</small>':''):'');
+ $('fTont').innerHTML=ft('Hẹn bật',f.ton,f.tonS);$('fTon').classList.toggle('on',!!f.ton);
+ $('fTofft').innerHTML=ft('Hẹn tắt',f.toff,f.toffS);$('fToff').classList.toggle('on',!!f.toff);
+ $('fTon').disabled=!has('ton')||on;$('fToff').disabled=!has('toff')||!on;
  $('fWhy').textContent=f.auto?'Tự động: '+(f.why||'--'):'Quạt tự động đang tắt (bật ở tab Tự động → Quạt tự động).';
  $('fFix').textContent='Quạt thật đang '+(on?'tắt':'chạy')+' mà app ghi '+(on?'đang chạy':'đang tắt')+'? Bấm để sửa'}
 // (1.6) Mức gió: số trên app đổi ngay; các lần bấm liền nhau (trong 0,6 giây) gom thành 1 lệnh "tăng / giảm n nấc"
