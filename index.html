@@ -417,6 +417,10 @@ input[type=text]{width:100%}
   <button class="row" type="button" data-sheet="sIr"><span class="ic"><svg class="i"><use href="#i-remote"/></svg></span><span class="tx"><span class="t">Remote máy lạnh</span><span class="d" id="dIr">--</span></span><span class="v"><svg class="i"><use href="#i-chev"/></svg></span></button>
   <button class="row" type="button" data-sheet="sPause"><span class="ic"><svg class="i"><use href="#i-remote"/></svg></span><span class="tx"><span class="t">Tạm dừng khi chỉnh tay</span><span class="d" id="dPause">Bấm remote hay chỉnh trên điện thoại thì máy theo ý bạn</span></span><span class="v"><span id="vPause">--</span><svg class="i"><use href="#i-chev"/></svg></span></button>
  </div>
+ <h3 class="gl">Trạm phát IR</h3>
+ <div class="card list">
+  <button class="row" type="button" data-sheet="sTram"><span class="ic" id="icTram"><svg class="i"><use href="#i-remote"/></svg></span><span class="tx"><span class="t">Trạm phát IR (QCT)</span><span class="d" id="dTram">--</span></span><span class="v"><svg class="i"><use href="#i-chev"/></svg></span></button>
+ </div>
  <h3 class="gl">Quạt</h3>
  <div class="card list">
   <button class="row" type="button" data-sheet="sFanIr"><span class="ic"><svg class="i"><use href="#i-fan"/></svg></span><span class="tx"><span class="t">Remote quạt</span><span class="d" id="dFanIr">--</span></span><span class="v"><svg class="i"><use href="#i-chev"/></svg></span></button>
@@ -538,6 +542,12 @@ input[type=text]{width:100%}
   <div id="logL" class="logl"></div>
   <p class="d">ESP32 giữ 60 dòng gần nhất.</p></div>
 
+ <div class="sheet" id="sTram" role="dialog" aria-modal="true" aria-labelledby="hTram"><div class="grip"></div><div class="sh"><h2 id="hTram">Trạm phát IR</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
+  <p class="d">Trạm (bộ IR QCT) phát lệnh máy lạnh và quạt thay cho LED của ESP32, nói chuyện trực tiếp với ESP32 không qua router. Trạm không trả lời thì ESP32 tự phát bằng LED của nó.</p>
+  <div id="trSt"></div>
+  <p class="note org" id="trWait" hidden style="margin:0"><svg class="i"><use href="#i-remote"/></svg><span id="trWaitTx">--</span></p>
+  <p class="msg"></p>
+  <div class="ft"><button class="btn ghost" type="button" id="trUnpair">Bỏ ghép</button><button class="btn pri" type="button" id="trPair">Ghép trạm</button></div></div>
  <div class="sheet" id="sFanIr" role="dialog" aria-modal="true" aria-labelledby="hFanIr"><div class="grip"></div><div class="sh"><h2 id="hFanIr">Remote quạt</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
   <p class="d">Bấm <b>Học</b> ở từng nút, rồi chĩa remote quạt về phía ESP32 và bấm đúng nút đó trong 15 giây.</p>
   <p class="note org" id="fiWait" hidden style="margin:0"><svg class="i"><use href="#i-remote"/></svg><span id="fiWaitTx">--</span></p>
@@ -662,6 +672,23 @@ function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');cl
 async function cmd(o){busy++;toast('Đang gửi lệnh…',0);
  try{const r=await post('/api/cmd',o);toast(r.ok?(o.swing||!C.autoOn?'Đã gửi':'Đã gửi · tự động tạm dừng'):await r.text(),r.ok?2200:4000)}catch(e){toast('Không kết nối được ESP32',4000)}
  busy--;st()}
+// ---- (2.0) Trạm phát IR ----
+let TR=null,trT=0;
+function trDraw(){const t=TR;if(!t)return;const kv=(a,b)=>'<div class="kv"><span>'+a+'</span><b>'+b+'</b></div>';
+ $('trSt').innerHTML=kv('Trạng thái',!t.paired?'Chưa ghép':t.online?'Đang liên lạc':'Mất liên lạc')+
+  (t.paired?kv('Sóng',t.rssi+' dBm · kênh '+t.ch)+kv('Liên lạc gần nhất',t.seen<0?'--':t.seen+' giây trước')+
+  kv('Firmware trạm',t.fw?(t.fw/100).toFixed(2):'--')+kv('Đã phát qua trạm',t.ok+' lệnh · lỗi '+t.fail)+kv('Mã trạm',t.mac||'--'):'')+
+  kv('WiFi ESP32 ngủ tiết kiệm',t.sleep?'Bật':'Tắt (để luôn nghe trạm)');
+ $('trWait').hidden=!t.pairing;if(t.pairing)$('trWaitTx').innerHTML='Đang chờ trạm… còn '+t.pairing+' giây. Cắm điện trạm: đèn trạm chớp nhanh là đang chờ ghép (nếu không, giữ nút trên trạm 5 giây).';
+ $('trPair').textContent=t.paired?'Ghép lại':'Ghép trạm';$('trUnpair').hidden=!t.paired;
+ clearTimeout(trT);if(cur&&cur.id=='sTram')trT=setTimeout(trLoad,1500)}
+async function trLoad(){if(!cur||cur.id!='sTram')return;const was=TR&&TR.pairing;
+ try{TR=await j('/api/tram')}catch(e){cur.querySelector('.msg').textContent='Trạm phát IR chỉ cài được trong WiFi nhà';return}
+ if(was&&!TR.pairing&&TR.online)toast('Đã ghép trạm',3000);trDraw()}
+async function trPost(o){try{const r=await api('POST','/api/tram',JSON.stringify(o));if(!r.ok)throw new Error(await r.text());TR=await r.json();trDraw();st()}
+ catch(e){toast(e.message&&e.message!='Failed to fetch'?e.message:'Chỉ làm được trong WiFi nhà',4000)}}
+$('trPair').onclick=()=>trPost({pair:1});
+twice($('trUnpair'),'Bấm lần nữa để bỏ ghép trạm',()=>trPost({unpair:1}));
 // ---- (1.5) Quạt điều khiển bằng hồng ngoại ----
 const FK=['power','up','down','cont','nat','all','lr','ud','ton','toff'],
  FKN=['Nguồn','Gió mạnh hơn','Gió yếu hơn','Gió liên tục','Gió tự nhiên','Gió mọi hướng','Đảo trái – phải','Đảo lên – xuống','Hẹn bật','Hẹn tắt'],
@@ -669,7 +696,8 @@ const FK=['power','up','down','cont','nat','all','lr','ud','ton','toff'],
 async function fanCmd(o){busy++;toast('Đang gửi lệnh…',0);
  try{const r=await post('/api/fan',o);toast(r.ok?(o.fix?'Đã sửa trạng thái':'Đã gửi'):await r.text(),r.ok?2200:4000)}catch(e){toast('Không kết nối được ESP32',4000)}
  busy--;st()}
-function fanDraw(s){const f=s.fanDev;$('fanCard').hidden=!f;if(!f)return;
+function fanDraw(s){if(s.tram!=null){$('dTram').textContent=s.tram>0?'Đang liên lạc: lệnh IR phát qua trạm':s.tram==0?'Mất liên lạc: đang phát bằng LED của ESP32':'Chưa ghép: lệnh IR phát bằng LED của ESP32';$('icTram').className='ic'+(s.tram>0?'':' off')}
+ const f=s.fanDev;$('fanCard').hidden=!f;if(!f)return;
  const has=k=>!!(f.keys>>FK.indexOf(k)&1),n=FK.filter(has).length,on=!!f.on;
  $('dFanIr').textContent='Đã học '+n+' / 10 nút · quạt có '+f.lv+' mức gió';
  $('fNone').hidden=n>0;$('fCtl').hidden=!n;
@@ -824,6 +852,7 @@ const OPEN={
  sSleep:()=>{tpick($('ssT'),C.sleepStart);tpick($('seT'),C.sleepEnd)},
  sTg:()=>{$('tgNo').hidden=!!C.tgOn;opts($('tgOpts'),TGM,+C.tgMode);$('tgTest').disabled=!C.tgOn;
   $('tgOpts').querySelectorAll('.opt').forEach(b=>b.disabled=!C.tgOn)},
+ sTram:()=>{TR=null;$('trSt').innerHTML='<div class="em">Đang tải…</div>';trLoad()},
  sFanIr:()=>{FI=null;$('fiList').innerHTML='<div class="em">Đang tải…</div>';fiLoad()},
  sIr:()=>{const draw=()=>{const s=SY||{};$('irP').textContent=s.irProto||'Chưa học';$('irL').textContent=s.irLast||'--';$('irN').textContent=s.irOn?(s.irTx||0)+' / '+(s.irRx||0):'--';$('irTest').disabled=!s.irProto};draw();sys().then(draw)},
  sCloud:()=>{$('cLan').hidden=MQ&&!lanOk;$('cMq').hidden=!MQ;$('pk').textContent='';$('pkQr').innerHTML='';cloudSt()},
