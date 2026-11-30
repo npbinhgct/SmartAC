@@ -304,6 +304,7 @@ input[type=text]{width:100%}
    <div><small>Quạt</small><div class="st" id="fSt"><svg class="i"><use href="#i-fan"/></svg><span>--</span></div></div>
    <button class="pwr" id="fPwr" type="button" aria-label="Bật / tắt quạt"><svg class="i"><use href="#i-power"/></svg></button>
   </div>
+  <div class="seg" id="fSel" hidden style="margin:2px 0 6px"><button type="button" data-f="0">Quạt IRIS</button><button type="button" data-f="1">Quạt AND-DECO</button></div>
   <a class="note org" id="fNone" href="#set" hidden><svg class="i"><use href="#i-remote"/></svg><span style="flex:1">Chưa học remote quạt. Bấm để vào Cài đặt → Remote quạt.</span><svg class="i"><use href="#i-chev"/></svg></a>
   <div id="fCtl">
    <div class="tset">
@@ -311,11 +312,11 @@ input[type=text]{width:100%}
     <div class="n"><b id="fSp">--</b><span>Mức gió</span></div>
     <button class="sq" id="fUp" type="button" aria-label="Gió mạnh hơn"><svg class="i"><use href="#i-plus"/></svg></button>
    </div>
-   <div class="lab" style="margin-top:14px">Kiểu gió</div>
-   <div class="seg" id="fMd" style="margin-top:8px"><button type="button" data-k="cont">Liên tục</button><button type="button" data-k="nat">Tự nhiên</button><button type="button" data-k="all">Mọi hướng</button></div>
-   <div class="lab" style="margin-top:14px">Đảo gió</div>
-   <div class="chips" style="margin-top:8px"><button type="button" id="fLR" data-k="lr"><svg class="i"><use href="#i-swing"/></svg><span id="fLRt">Trái – phải</span></button><button type="button" id="fUD" data-k="ud"><svg class="i"><use href="#i-swing"/></svg>Lên – xuống</button></div>
-   <div class="lab" style="margin-top:14px">Hẹn giờ trên quạt (mỗi lần bấm: không hẹn → 2h → 4h → 8h)</div>
+   <div id="fMdBox"><div class="lab" style="margin-top:14px">Kiểu gió</div>
+   <div class="seg" id="fMd" style="margin-top:8px"><button type="button" data-k="cont">Liên tục</button><button type="button" data-k="nat">Tự nhiên</button><button type="button" data-k="all">Mọi hướng</button></div></div>
+   <div class="lab" style="margin-top:14px" id="fSwLab">Đảo gió</div>
+   <div class="chips" style="margin-top:8px"><button type="button" id="fLR" data-k="lr"><svg class="i"><use href="#i-swing"/></svg><span id="fLRt">Trái – phải</span></button><button type="button" id="fUD" data-k="ud"><svg class="i"><use href="#i-swing"/></svg><span id="fUDt">Lên – xuống</span></button></div>
+   <div class="lab" style="margin-top:14px" id="fTLab">Hẹn giờ trên quạt (mỗi lần bấm: không hẹn → 2h → 4h → 8h)</div>
    <div class="chips" style="margin-top:8px"><button type="button" id="fTon" data-k="ton"><svg class="i"><use href="#i-clock"/></svg><span id="fTont">Hẹn bật</span></button><button type="button" id="fToff" data-k="toff"><svg class="i"><use href="#i-clock"/></svg><span id="fTofft">Hẹn tắt</span></button></div>
    <p class="more" style="margin-top:12px" id="fWhy">Bấm remote quạt thì app cũng tự cập nhật theo.</p>
    <button class="fFix" id="fFix" type="button">--</button>
@@ -488,7 +489,7 @@ input[type=text]{width:100%}
   <div class="fld"><label>Máy lạnh tắt: bật quạt khi cảm giác từ</label><div class="stp"><button class="sq sm" type="button" id="faT1-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="faT1">--</b><button class="sq sm" type="button" id="faT1+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
   <div class="fld"><label>Tắt quạt khi cảm giác dưới</label><div class="stp"><button class="sq sm" type="button" id="faT0-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="faT0">--</b><button class="sq sm" type="button" id="faT0+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
   <div class="sep"></div>
-  <div class="fld"><label>Mức gió trong giờ ngủ<span class="d">Kèm gió liên tục (cần bật Chế độ ngủ)</span></label><div class="stp"><button class="sq sm" type="button" id="faLv-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="faLv">--</b><button class="sq sm" type="button" id="faLv+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
+  <div class="fld"><label>Mức gió trong giờ ngủ<span class="d" id="faLvD">Kèm gió liên tục (cần bật Chế độ ngủ)</span></label><div class="stp"><button class="sq sm" type="button" id="faLv-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="faLv">--</b><button class="sq sm" type="button" id="faLv+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
   <div class="sep"></div>
   <div class="lab">Khi vắng nhà</div><div class="pills" id="faAway"></div>
   <p class="note plain"><svg class="i"><use href="#i-info"/></svg><span>Quạt tự động có công tắc riêng, chạy cả khi tắt Chế độ thông minh của máy lạnh. Bạn bấm quạt bằng tay (app hoặc remote quạt) thì quạt tự động tạm dừng như máy lạnh.</span></p>
@@ -690,42 +691,58 @@ async function trPost(o){try{const r=await api('POST','/api/tram',JSON.stringify
 $('trPair').onclick=()=>trPost({pair:true});
 twice($('trUnpair'),'Bấm lần nữa để bỏ ghép trạm',()=>trPost({unpair:true}));
 // ---- (1.5) Quạt điều khiển bằng hồng ngoại ----
-const FK=['power','up','down','cont','nat','all','lr','ud','ton','toff'],
- FKN=['Nguồn','Gió mạnh hơn','Gió yếu hơn','Gió liên tục','Gió tự nhiên','Gió mọi hướng','Đảo trái – phải','Đảo lên – xuống','Hẹn bật','Hẹn tắt'],
- FMD=['Gió liên tục','Gió tự nhiên','Gió mọi hướng'];
-async function fanCmd(o){busy++;toast('Đang gửi lệnh…',0);
+// (2.8) 2 quạt: FANI 0 = IRIS (s.fanDev), 1 = AND-DECO (s.fan2Dev); mỗi loại quạt có bộ nút riêng
+const FKS={iris:{k:['power','up','down','cont','nat','all','lr','ud','ton','toff'],
+  n:['Nguồn','Gió mạnh hơn','Gió yếu hơn','Gió liên tục','Gió tự nhiên','Gió mọi hướng','Đảo trái – phải','Đảo lên – xuống','Hẹn bật','Hẹn tắt']},
+ anddeco:{k:['power','up','down','s360','lr','timer'],n:['Nguồn','Gió mạnh hơn','Gió yếu hơn','Xoay 360°','Xoay trái – phải','Hẹn tắt']}},
+ FMD=['Gió liên tục','Gió tự nhiên','Gió mọi hướng'],FNAME=['Quạt IRIS','Quạt AND-DECO'];
+let FANI=0;try{FANI=+localStorage.getItem('fanI')||0}catch(e){}
+function FDV(s){s=s||S||{};return FANI&&s.fan2Dev?s.fan2Dev:s.fanDev}
+function FKT(f){return FKS[(f&&f.type)||'iris']}
+async function fanCmd(o){busy++;toast('Đang gửi lệnh…',0);o=Object.assign({f:FANI},o);
  try{const r=await post('/api/fan',o);toast(r.ok?(o.fix?'Đã sửa trạng thái':'Đã gửi'):await r.text(),r.ok?2200:4000)}catch(e){toast('Không kết nối được ESP32',4000)}
  busy--;st()}
 function fanDraw(s){if(s.tram!=null){$('dTram').textContent=s.tram>0?'Đang liên lạc: lệnh IR phát qua trạm':s.tram==0?'Mất liên lạc: đang phát bằng LED của ESP32':'Chưa ghép: lệnh IR phát bằng LED của ESP32';$('icTram').className='ic'+(s.tram>0?'':' off')}
- const f=s.fanDev;$('fanCard').hidden=!f;if(!f)return;
- const has=k=>!!(f.keys>>FK.indexOf(k)&1),n=FK.filter(has).length,on=!!f.on;
- $('dFanIr').textContent='Đã học '+n+' / 10 nút · quạt có '+f.lv+' mức gió';
+ if(!s.fan2Dev&&FANI)FANI=0;
+ const f=FDV(s);$('fanCard').hidden=!f;if(!f)return;
+ const T=FKT(f),FK=T.k,iris=(f.type||'iris')=='iris';
+ const nl=d=>d?FKT(d).k.filter((k,i)=>d.keys>>i&1).length:0;
+ $('dFanIr').textContent='Quạt IRIS: đã học '+nl(s.fanDev)+' / 10 nút'+(s.fan2Dev?' · Quạt AND-DECO: đã học '+nl(s.fan2Dev)+' / 6 nút':'');
+ $('fSel').hidden=!s.fan2Dev;$('fSel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.f==FANI));
+ const has=k=>FK.indexOf(k)>=0&&!!(f.keys>>FK.indexOf(k)&1),n=FK.filter(has).length,on=!!f.on;
  $('fNone').hidden=n>0;$('fCtl').hidden=!n;
- $('fSt').innerHTML=ico(on?'fan':'power')+'<span>'+(on?'Đang chạy · '+FMD[f.md]:'Đang tắt')+'</span>';
+ $('fSt').innerHTML=ico(on?'fan':'power')+'<span>'+(on?'Đang chạy'+(iris?' · '+FMD[f.md]:''):'Đang tắt')+'</span>';
+ $('fMdBox').hidden=!iris;$('fSwLab').textContent=iris?'Đảo gió':'Xoay đầu quạt';$('fTon').hidden=!iris;
+ $('fUD').dataset.k=iris?'ud':'s360';$('fToff').dataset.k=iris?'toff':'timer';
+ $('fTLab').textContent=iris?'Hẹn giờ trên quạt (mỗi lần bấm: không hẹn → 2h → 4h → 8h)':'Hẹn tắt trên quạt (mỗi lần bấm thêm 1 giờ, tối đa 7 giờ)';
  $('fPwr').classList.toggle('on',on);$('fPwr').disabled=!has('power');$('fPwr').setAttribute('aria-label',on?'Tắt quạt':'Bật quạt');
  const sp=fanShowSp(f);$('fSp').innerHTML=on?sp+'<em style="font-style:normal;font-size:22px;color:var(--mut)"> / '+f.lv+'</em>':'--';
  $('fDn').disabled=!on||!has('down')||sp<=1;$('fUp').disabled=!on||!has('up')||sp>=f.lv;
  $('fMd').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',on&&f.md==i);b.disabled=!on||!has(b.dataset.k)});
- $('fLR').classList.toggle('on',on&&!!f.lr);$('fLRt').textContent='Trái – phải'+(on&&f.lr?' '+([0,60,90,120][f.lr]||'')+'°':'');$('fUD').classList.toggle('on',on&&!!f.ud);
- $('fLR').disabled=!on||!has('lr');$('fUD').disabled=!on||!has('ud');
- const ft=(t,lv,s)=>t+(lv?' '+[0,2,4,8][lv]+'h'+(s>0?'<small style="display:block;font-size:13px;opacity:.75">còn '+Math.floor(s/3600)+' giờ '+String(Math.floor(s%3600/60)).padStart(2,'0')+' phút</small>':''):'');
+ $('fLR').classList.toggle('on',on&&!!f.lr);$('fLRt').textContent='Trái – phải'+(on&&f.lr&&iris?' '+([0,60,90,120][f.lr]||'')+'°':'');$('fUD').classList.toggle('on',on&&!!f.ud);
+ $('fUDt').textContent=iris?'Lên – xuống':'Xoay 360°';
+ $('fLR').disabled=!on||!has('lr');$('fUD').disabled=!on||!has(iris?'ud':'s360');
+ const ft=(t,lv,s)=>t+(lv?' '+(iris?[0,2,4,8][lv]:lv)+'h'+(s>0?'<small style="display:block;font-size:13px;opacity:.75">còn '+Math.floor(s/3600)+' giờ '+String(Math.floor(s%3600/60)).padStart(2,'0')+' phút</small>':''):'');
  $('fTont').innerHTML=ft('Hẹn bật',f.ton,f.tonS);$('fTon').classList.toggle('on',!!f.ton);
  $('fTofft').innerHTML=ft('Hẹn tắt',f.toff,f.toffS);$('fToff').classList.toggle('on',!!f.toff);
- $('fTon').disabled=!has('ton')||on;$('fToff').disabled=!has('toff')||!on;
+ $('fTon').disabled=!has('ton')||on;$('fToff').disabled=!has(iris?'toff':'timer')||!on;
  $('fWhy').textContent=f.auto?'Tự động: '+(f.why||'--'):'Quạt tự động đang tắt (bật ở tab Tự động → Quạt tự động).';
  $('fFix').textContent='Quạt thật đang '+(on?'tắt':'chạy')+' mà app ghi '+(on?'đang chạy':'đang tắt')+'? Bấm để sửa'}
 // (1.6) Mức gió: số trên app đổi ngay; các lần bấm liền nhau (trong 0,6 giây) gom thành 1 lệnh "tăng / giảm n nấc"
 let fD=0,fDt=0,fTgt=null,fTgtTo=0;
 function fanShowSp(f){if(fTgt!=null&&(f.sp==fTgt||Date.now()>fTgtTo))fTgt=null;return Math.max(1,Math.min(f.lv,(fTgt!=null?fTgt:f.sp)+fD))}
-function fanBump(d){const f=S.fanDev;if(!f||!f.on)return;const cur=fanShowSp(f),nx=Math.max(1,Math.min(f.lv,cur+d));if(nx==cur)return;
- fD+=nx-cur;fanDraw(S);clearTimeout(fDt);fDt=setTimeout(async()=>{const n=fD,base=fTgt!=null?fTgt:S.fanDev.sp;if(!n)return;
+function fanBump(d){const f=FDV();if(!f||!f.on)return;const cur=fanShowSp(f),nx=Math.max(1,Math.min(f.lv,cur+d));if(nx==cur)return;
+ fD+=nx-cur;fanDraw(S);clearTimeout(fDt);fDt=setTimeout(async()=>{const n=fD,base=fTgt!=null?fTgt:FDV().sp;if(!n)return;
   fTgt=base+n;fTgtTo=Date.now()+1000+Math.abs(n)*400;fD=0;fanDraw(S);await fanCmd({k:n>0?'up':'down',n:Math.abs(n)})},600)}
 $('fPwr').onclick=()=>fanCmd({k:'power'});$('fUp').onclick=()=>fanBump(1);$('fDn').onclick=()=>fanBump(-1);
 ['fLR','fUD','fTon','fToff'].forEach(id=>$(id).onclick=()=>fanCmd({k:$(id).dataset.k}));
 $('fMd').querySelectorAll('button').forEach(b=>b.onclick=()=>fanCmd({k:b.dataset.k}));
 twice($('fFix'),'Bấm lần nữa để sửa (không phát lệnh tới quạt)',()=>fanCmd({fix:true}));
+$('fSel').querySelectorAll('button').forEach(b=>b.onclick=()=>{FANI=+b.dataset.f;try{localStorage.setItem('fanI',FANI)}catch(e){}
+ fD=0;fTgt=null;clearTimeout(fDt);fanDraw(S);if(C&&C.fanAuto!=null)fill()});
 let FI=null,fiT=0;
-function fiDraw(){const f=FI;if(!f)return;const w=f.learn>=0;
+function fiDraw(){const f=FI;if(!f)return;const w=f.learn>=0,FK=FKT(f).k,FKN=FKT(f).n;
+ $('hFanIr').textContent='Remote '+FNAME[f.f||0].toLowerCase();
  $('fiWait').hidden=!w;if(w)$('fiWaitTx').innerHTML='Đang chờ nút <b>'+FKN[f.learn]+'</b>… còn '+f.left+' giây';
  $('fiList').innerHTML=FK.map((k,i)=>{const st=w&&f.learn==i?['wt','Đang chờ…','Hủy']:f.b[i]?['ok','Đã học','Học lại']:['no','Chưa học','Học'];
   return '<div class="lrn"><span class="t">'+FKN[i]+'</span><span class="s '+st[0]+'">'+st[1]+'</span><button class="btn'+(f.b[i]&&!(w&&f.learn==i)?' ghost':'')+'" type="button" data-i="'+i+'">'+st[2]+'</button></div>'}).join('');
@@ -733,10 +750,11 @@ function fiDraw(){const f=FI;if(!f)return;const w=f.learn>=0;
  $('fiLv').textContent=f.lv;$('fiTest').disabled=!f.b[0];
  clearTimeout(fiT);if(w)fiT=setTimeout(fiLoad,1000)}
 async function fiLoad(){if(!cur||cur.id!='sFanIr')return;
- const was=FI?FI.learn:-1;try{FI=await j('/api/fanir')}catch(e){cur.querySelector('.msg').textContent='Học remote quạt chỉ làm được trong WiFi nhà';return}
+ const was=FI?FI.learn:-1;try{FI=await j('/api/fanir?f='+FANI)}catch(e){cur.querySelector('.msg').textContent='Học remote quạt chỉ làm được trong WiFi nhà';return}
+ const FKN=FKT(FI).n;
  if(was>=0&&FI.learn<0){toast(FI.b[was]?'Đã học nút '+FKN[was]:'Hết giờ chờ, chưa nhận được nút '+FKN[was],3000);st()}
  fiDraw()}
-async function fiPost(o){try{const r=await api('POST','/api/fanir',JSON.stringify(o));if(!r.ok)throw new Error(await r.text());FI=await r.json();fiDraw();if(o.test!=null)toast('Đã phát');if(o.lv)st()}
+async function fiPost(o){o=Object.assign({f:FANI},o);try{const r=await api('POST','/api/fanir',JSON.stringify(o));if(!r.ok)throw new Error(await r.text());FI=await r.json();fiDraw();if(o.test!=null)toast('Đã phát');if(o.lv)st()}
  catch(e){toast(e.message&&e.message!='Failed to fetch'?e.message:'Học remote quạt chỉ làm được trong WiFi nhà',4000)}}
 $('fiLvDn').onclick=()=>FI&&FI.lv>1&&fiPost({lv:FI.lv-1});$('fiLvUp').onclick=()=>FI&&FI.lv<12&&fiPost({lv:FI.lv+1});
 $('fiTest').onclick=()=>fiPost({test:0});
@@ -845,8 +863,9 @@ const OPEN={
   pills($('aAfter'),[[10,'10 phút'],[20,'20 phút'],[30,'30 phút'],[60,'1 giờ']].concat([10,20,30,60].includes(+C.awayAfter)?[]:[[C.awayAfter,C.awayAfter+' phút']]),C.awayAfter||20);
   const vis=x=>{$('aTempF').hidden=x!='2';$('aDryF').hidden=x!='1'};opts($('awayOpts'),AWAY,+C.awayMode,vis);vis(String(C.awayMode));
   stepper('aT',C.awayTemp,24,30,1,v=>v+'°C');stepper('aD',C.awayDryOn,50,95,5,v=>v+'%')},
- sFanAuto:()=>{$('faOn').checked=!!C.fanAuto;stepper('faT1',C.fanOnT||29,24,35,1,deg);stepper('faT0',C.fanOffT||28,20,34,1,deg);
-  stepper('faLv',C.fanSleepLv||4,1,(S.fanDev&&S.fanDev.lv)||12,1,v=>'Mức '+v);pills($('faAway'),[[0,'Tắt quạt'],[1,'Vẫn chạy theo nhiệt độ']],+C.fanAway||0)},
+ sFanAuto:()=>{const P=FANI?'f2':'fan';$('hFanAuto').textContent='Quạt tự động · '+FNAME[FANI];$('faLvD').textContent=FANI?'Cần bật Chế độ ngủ':'Kèm gió liên tục (cần bật Chế độ ngủ)';
+  $('faOn').checked=!!C[P+'Auto'];stepper('faT1',C[P+'OnT']||29,24,35,1,deg);stepper('faT0',C[P+'OffT']||28,20,34,1,deg);
+  stepper('faLv',C[P+'SleepLv']||4,1,(FDV()&&FDV().lv)||12,1,v=>'Mức '+v);pills($('faAway'),[[0,'Tắt quạt'],[1,'Vẫn chạy theo nhiệt độ']],+C[P+'Away']||0)},
  sMold:()=>{$('mOn').checked=!!C.moldOn;const L=[5,10,15,20,30].map(m=>[m,m+' phút']);if(!L.find(x=>x[0]==C.moldMin))L.push([C.moldMin,C.moldMin+' phút']);pills($('mMin'),L,C.moldMin)},
  sPause:()=>{const L=[[0,'Không tạm dừng'],[15,'15 phút'],[30,'30 phút'],[60,'1 giờ'],[120,'2 giờ']];if(!L.find(x=>x[0]==C.pauseMin))L.push([C.pauseMin,C.pauseMin+' phút']);pills($('pMin'),L,C.pauseMin);
   const G=[1,3,5,10].map(m=>[m,m+' phút']);if(!G.find(x=>x[0]==C.gapMin))G.push([C.gapMin,C.gapMin+' phút']);pills($('pGap'),G,C.gapMin)},
@@ -879,7 +898,7 @@ const SAVE={
  sAway:s=>save({...($('aOn').checked?{}:{away:false}),awayMode:+$('awayOpts').dataset.v,awayTemp:+$('aT').dataset.v,awayDryOn:+$('aD').dataset.v,
   autoAway:$('aOn').checked,phones:$('aPh').value.trim(),awayAfter:+$('aAfter').dataset.v},s),
  sFanAuto:s=>{const t1=+$('faT1').dataset.v,t0=+$('faT0').dataset.v;if(t0>=t1){s.querySelector('.msg').textContent='Nhiệt độ tắt quạt phải thấp hơn nhiệt độ bật quạt';return}
-  save({fanAuto:$('faOn').checked,fanOnT:t1,fanOffT:t0,fanSleepLv:+$('faLv').dataset.v,fanAway:+$('faAway').dataset.v},s)},
+  const P=FANI?'f2':'fan';save({[P+'Auto']:$('faOn').checked,[P+'OnT']:t1,[P+'OffT']:t0,[P+'SleepLv']:+$('faLv').dataset.v,[P+'Away']:+$('faAway').dataset.v},s)},
  sMold:s=>save({moldOn:$('mOn').checked,moldMin:+$('mMin').dataset.v},s),
  sPause:s=>save({pauseMin:+$('pMin').dataset.v,gapMin:+$('pGap').dataset.v},s),
  sOn:s=>save({winStart:$('onT').dataset.v,onWeek:+$('onDays').dataset.v},s),
@@ -935,8 +954,9 @@ function fill(){if(C.autoOn==null)return;
  const am=+C.awayMode;$('vAway').textContent=!C.autoAway?'Tắt':C.away?'Không ai ở nhà':'Có người';$('vAway').parentNode.className='v'+(C.away?' org':'');
  $('dAway').textContent='Khi không ai ở nhà: '+(am==2?'chạy tiết kiệm '+C.awayTemp+'°C':am==1?'chỉ hút ẩm khi độ ẩm từ '+C.awayDryOn+'%':'tắt máy');$('icAway').className='ic'+(C.autoAway?'':' off');
  $('icFanAuto').closest('.row').hidden=C.fanAuto==null;   // firmware cũ hơn 1.7: chưa có quạt tự động
- $('vFanAuto').textContent=C.fanAuto?'Bật':'Tắt';$('icFanAuto').className='ic'+(C.fanAuto?'':' off');
- $('dFanAuto').textContent='Chạy cùng máy lạnh · máy lạnh tắt thì bật quạt khi cảm giác từ '+C.fanOnT+'°C · giờ ngủ mức '+C.fanSleepLv+(C.fanAway==null?'':' · vắng nhà '+(+C.fanAway?'vẫn chạy':'tắt quạt'));
+ {const P=FANI&&C.f2Auto!=null?'f2':'fan',two=C.f2Auto!=null;   // (2.8) sửa cho quạt đang chọn ở thẻ Quạt
+ $('vFanAuto').textContent=C[P+'Auto']?'Bật':'Tắt';$('icFanAuto').className='ic'+(C[P+'Auto']?'':' off');
+ $('dFanAuto').textContent=(two?FNAME[P=='f2'?1:0]+' (đổi quạt ở thẻ Quạt) · ':'')+'Chạy cùng máy lạnh · máy lạnh tắt thì bật quạt khi cảm giác từ '+C[P+'OnT']+'°C · giờ ngủ mức '+C[P+'SleepLv']+(C[P+'Away']==null?'':' · vắng nhà '+(+C[P+'Away']?'vẫn chạy':'tắt quạt'))}
  $('vMold').textContent=C.moldOn?C.moldMin+' phút':'Tắt';$('icMold').className='ic'+(C.moldOn?'':' off');
  $('vPause').textContent=C.pauseMin?(C.pauseMin>=60&&C.pauseMin%60==0?C.pauseMin/60+' giờ':C.pauseMin+' phút'):'Không';
  $('vTg').textContent=!C.tgOn?'Chưa cài':TGM[+C.tgMode][1];$('vTg').parentNode.className='v'+(C.tgOn?'':' mut');$('icTg').className='ic'+(C.tgOn&&+C.tgMode?'':' off');
