@@ -765,11 +765,15 @@ function twice(b,ask,fn){const t0=b.textContent;b.onclick=async()=>{if(!b._at||D
 let cur=null;
 function openSheet(id){const s=$(id);if(!s)return;if(cur)cur.classList.remove('on');cur=s;
  if(OPEN[id])OPEN[id](s);s.querySelectorAll('.msg').forEach(m=>m.textContent='');
- $('ov').classList.add('on');s.classList.add('on');const f=s.querySelector('.x');if(f)f.focus()}
-function closeSheet(){if(!cur)return;cur.classList.remove('on');cur=null;$('ov').classList.remove('on')}
+ $('ov').classList.add('on');s.classList.add('on');const f=s.querySelector('.x');if(f)f.focus();
+ // (3.3) vuốt / bấm Back trên điện thoại: đóng bảng đang mở, không chuyển tab. Mở bảng = thêm 1 bước lịch sử (cùng địa chỉ)
+ if(id!='sSetup'&&!(history.state&&history.state.sh))try{history.pushState({sh:1},'')}catch(e){}}
+function closeSheet(noHist){if(!cur)return;cur.classList.remove('on');cur=null;$('ov').classList.remove('on');
+ if(noHist!==true&&history.state&&history.state.sh)try{history.back()}catch(e){}}   // bỏ bước lịch sử của bảng
+addEventListener('popstate',()=>{if(cur&&cur.id!='sSetup')closeSheet(true)});
 $('ov').onclick=e=>{if(e.target==$('ov')&&!(cur&&cur.id=='sSetup'))closeSheet()};
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!(cur&&cur.id=='sSetup'))closeSheet()});
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheet);
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeSheet());
 document.querySelectorAll('[data-sheet]').forEach(b=>b.onclick=()=>openSheet(b.dataset.sheet));
 document.querySelectorAll('.sheet [data-save]').forEach(b=>b.onclick=()=>{const s=b.closest('.sheet');SAVE[s.id]&&SAVE[s.id](s)});
 document.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.eye),sh=i.type=='password';i.type=sh?'text':'password';b.textContent=sh?'Ẩn':'Hiện'});
@@ -1029,7 +1033,7 @@ function tech(){const s=SY;if(!s){$('techKv').innerHTML='<p class="d">Không đ�
  $('techKv').innerHTML=r.map(x=>row(x[0],x[1])).join('')}
 // ---- Tab ----
 const TABS=['ac','fan','tmr','mon','set'],OLD_TAB={ctl:'ac',auto:'ac',his:'mon',use:'mon'};   // (3.1) 4 tab; địa chỉ cũ vẫn mở đúng tab mới
-function tab(p){p=OLD_TAB[p]||p;if(!TABS.includes(p))p='ac';if(!(cur&&cur.id=='sSetup'))closeSheet();document.querySelectorAll('.pg').forEach(e=>e.classList.toggle('on',e.id=='p-'+p));
+function tab(p){p=OLD_TAB[p]||p;if(!TABS.includes(p))p='ac';if(!(cur&&cur.id=='sSetup'))closeSheet(true);document.querySelectorAll('.pg').forEach(e=>e.classList.toggle('on',e.id=='p-'+p));
  document.querySelectorAll('nav.tabs a').forEach(a=>{const o=a.dataset.p==p;a.classList.toggle('on',o);if(o)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0);if(!booted)return;   // (3.2) lúc mở trang: chưa kết nối thì chưa gọi gì, boot() tự tải sau khi kết nối
  if(p=='set'){sys();meter()}if(p=='mon'){draw();meter();logMini();sys()}if(p!='fan')load().catch(()=>{})}
