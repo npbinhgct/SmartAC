@@ -308,19 +308,6 @@ input[type=text]{width:100%}
   <button class="row" type="button" data-sheet="sDry"><span class="ic"><svg class="i"><use href="#i-drop"/></svg></span><span class="tx"><span class="t">Hút ẩm thông minh</span><span class="d" id="dDry">Phòng ẩm thì tự hút ẩm, đủ khô thì về làm lạnh</span></span><span class="v"><span id="vDry">--</span><svg class="i"><use href="#i-chev"/></svg></span></button>
   <button class="row" type="button" data-sheet="sMold"><span class="ic" id="icMold"><svg class="i"><use href="#i-fan"/></svg></span><span class="tx"><span class="t">Làm khô dàn lạnh sau khi tắt</span><span class="d">Thổi gió cho khô dàn lạnh rồi mới tắt, đỡ mốc</span></span><span class="v"><span id="vMold">--</span><svg class="i"><use href="#i-chev"/></svg></span></button>
  </div>
- <div class="card">
-  <div class="master"><span class="bi nt"><svg class="i"><use href="#i-moon"/></svg></span><span class="tx"><b>Chế độ ngủ</b><span id="slpNow">--</span></span><label class="sw"><input type="checkbox" id="qSleep" aria-label="Chế độ ngủ"><span></span></label></div>
-  <div class="tbox"><button type="button" data-sheet="sSleep"><span>Đi ngủ</span><b id="vSs">--:--</b></button><button type="button" data-sheet="sSleep"><span>Thức dậy</span><b id="vSe">--:--</b></button></div>
-  <div class="info">
-   <div><svg class="i"><use href="#i-fan"/></svg><span>Trong giờ ngủ máy lạnh thổi gió êm cho đỡ ồn.</span></div>
-   <div><svg class="i"><use href="#i-therm"/></svg><span>Ngủ được 2 giờ thì tăng 1°C; 1 giờ 30 phút trước giờ dậy tăng thêm 1°C, đỡ lạnh và đỡ tốn điện.</span></div>
-  </div>
- </div>
- <div class="card">
-  <div class="master"><span class="bi"><svg class="i"><use href="#i-clock"/></svg></span><span class="tx"><b>Lịch bật / tắt hằng ngày</b><span id="todayTx">--</span></span></div>
-  <div class="tbox"><button type="button" data-sheet="sOn"><span class="on">Bật máy lúc</span><b id="vOn">--:--</b><i id="dOn">--</i></button><button type="button" data-sheet="sOff"><span class="off">Tắt máy lúc</span><b id="vOff">--:--</b><i id="dOff">--</i></button></div>
-  <p class="note org" id="tmrOff" hidden style="margin:0"><svg class="i"><use href="#i-info"/></svg><span>Lịch chỉ chạy khi Máy lạnh tự điều khiển đang bật (ngay phía trên).</span></p>
- </div>
 </section>
 
 <!-- ===== 2. Quạt (3.1: chọn quạt, điều khiển + tự điều khiển của quạt) ===== -->
@@ -354,7 +341,25 @@ input[type=text]{width:100%}
  </div>
 </section>
 
-<!-- ===== 3. Theo dõi (3.1: gộp Lịch sử + Theo dõi cũ) ===== -->
+<!-- ===== 3. Hẹn giờ (3.2: lịch bật / tắt máy lạnh + giờ ngủ) ===== -->
+<section class="pg" id="p-tmr">
+ <header><h1 class="pt">Hẹn giờ</h1><p class="sub">Lịch bật / tắt máy lạnh và giờ ngủ</p></header>
+ <div class="card">
+  <div class="master"><span class="bi"><svg class="i"><use href="#i-clock"/></svg></span><span class="tx"><b>Lịch bật / tắt hằng ngày</b><span id="todayTx">--</span></span></div>
+  <div class="tbox"><button type="button" data-sheet="sOn"><span class="on">Bật máy lúc</span><b id="vOn">--:--</b><i id="dOn">--</i></button><button type="button" data-sheet="sOff"><span class="off">Tắt máy lúc</span><b id="vOff">--:--</b><i id="dOff">--</i></button></div>
+  <p class="note org" id="tmrOff" hidden style="margin:0"><svg class="i"><use href="#i-info"/></svg><span>Lịch chỉ chạy khi Máy lạnh tự điều khiển đang bật (bật ở tab Máy lạnh).</span></p>
+ </div>
+ <div class="card">
+  <div class="master"><span class="bi nt"><svg class="i"><use href="#i-moon"/></svg></span><span class="tx"><b>Chế độ ngủ</b><span id="slpNow">--</span></span><label class="sw"><input type="checkbox" id="qSleep" aria-label="Chế độ ngủ"><span></span></label></div>
+  <div class="tbox"><button type="button" data-sheet="sSleep"><span>Đi ngủ</span><b id="vSs">--:--</b></button><button type="button" data-sheet="sSleep"><span>Thức dậy</span><b id="vSe">--:--</b></button></div>
+  <div class="info">
+   <div><svg class="i"><use href="#i-fan"/></svg><span>Trong giờ ngủ máy lạnh thổi gió êm cho đỡ ồn.</span></div>
+   <div><svg class="i"><use href="#i-therm"/></svg><span>Ngủ được 2 giờ thì tăng 1°C; 1 giờ 30 phút trước giờ dậy tăng thêm 1°C, đỡ lạnh và đỡ tốn điện.</span></div>
+  </div>
+ </div>
+</section>
+
+<!-- ===== 4. Theo dõi (3.1: gộp Lịch sử + Theo dõi cũ) ===== -->
 <section class="pg" id="p-mon">
  <header><h1 class="pt">Theo dõi</h1><p class="sub">Tiền điện, phòng, việc máy đã làm và tình trạng thiết bị</p></header>
  <div class="card">
@@ -403,7 +408,7 @@ input[type=text]{width:100%}
  </div>
 </section>
 
-<!-- ===== 4. Cài đặt ===== -->
+<!-- ===== 5. Cài đặt ===== -->
 <section class="pg" id="p-set">
  <header><h1 class="pt">Cài đặt</h1><p class="sub">Remote, thói quen trong nhà, tiền điện và kết nối</p></header>
  <h3 class="gl">Remote và trạm hồng ngoại</h3>
@@ -433,6 +438,7 @@ input[type=text]{width:100%}
 <nav class="tabs" aria-label="Các mục chính"><div class="in">
  <a href="#ac" data-p="ac"><svg class="i"><use href="#i-snow"/></svg><span>Máy lạnh</span></a>
  <a href="#fan" data-p="fan"><svg class="i"><use href="#i-fan"/></svg><span>Quạt</span></a>
+ <a href="#tmr" data-p="tmr"><svg class="i"><use href="#i-clock"/></svg><span>Hẹn giờ</span></a>
  <a href="#mon" data-p="mon"><svg class="i"><use href="#i-chart"/></svg><span>Theo dõi</span></a>
  <a href="#set" data-p="set"><svg class="i"><use href="#i-set"/></svg><span>Cài đặt</span></a>
 </div></nav>
@@ -1022,16 +1028,17 @@ function tech(){const s=SY;if(!s){$('techKv').innerHTML='<p class="d">Không đ�
  if(c)r.push(['Sự cố: tác vụ',c.task||'--'],['Sự cố: PC',c.pc||'--']);
  $('techKv').innerHTML=r.map(x=>row(x[0],x[1])).join('')}
 // ---- Tab ----
-const TABS=['ac','fan','mon','set'],OLD_TAB={ctl:'ac',auto:'ac',his:'mon',use:'mon'};   // (3.1) 4 tab; địa chỉ cũ vẫn mở đúng tab mới
+const TABS=['ac','fan','tmr','mon','set'],OLD_TAB={ctl:'ac',auto:'ac',his:'mon',use:'mon'};   // (3.1) 4 tab; địa chỉ cũ vẫn mở đúng tab mới
 function tab(p){p=OLD_TAB[p]||p;if(!TABS.includes(p))p='ac';if(!(cur&&cur.id=='sSetup'))closeSheet();document.querySelectorAll('.pg').forEach(e=>e.classList.toggle('on',e.id=='p-'+p));
  document.querySelectorAll('nav.tabs a').forEach(a=>{const o=a.dataset.p==p;a.classList.toggle('on',o);if(o)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- scrollTo(0,0);if(p=='set'){sys();meter()}if(p=='mon'){draw();meter();logMini();sys()}if(p!='fan')load().catch(()=>{})}
+ scrollTo(0,0);if(!booted)return;   // (3.2) lúc mở trang: chưa kết nối thì chưa gọi gì, boot() tự tải sau khi kết nối
+ if(p=='set'){sys();meter()}if(p=='mon'){draw();meter();logMini();sys()}if(p!='fan')load().catch(()=>{})}
 onhashchange=()=>tab(location.hash.slice(1));onresize=()=>{if($('p-mon').classList.contains('on'))draw()};
 // Mở trong app SmartAC (?app=1): bấm tên phòng = quay về danh sách
 const APP=/[?&]app=1/.test(location.search)&&window.SmartAC;
 if(APP)$('appBack').hidden=false;
 $('roomBtn').onclick=()=>{if(APP)SmartAC.postMessage('back')};
-function boot(){load().catch(()=>{}).then(st).then(sys).then(hist)}
+function boot(){booted=true;load().catch(()=>{}).then(st).then(sys).then(hist).then(()=>{if($('p-mon').classList.contains('on')){meter();logMini()}})}
 tab(location.hash.slice(1));
 if(MQ){const sc=document.createElement('script');sc.src='mqtt.min.js';sc.onload=mqConnect;sc.onerror=()=>toast('Không tải được thư viện MQTT',6000);document.head.appendChild(sc);
  setInterval(()=>{if(!document.hidden)mqReq('watch','')},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mqReq('watch','')})}
