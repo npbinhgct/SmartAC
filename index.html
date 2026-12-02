@@ -592,11 +592,18 @@ input[type=text]{width:100%}
   <p class="d">ESP32 giữ 60 dòng gần nhất.</p></div>
 
  <div class="sheet" id="sTram" role="dialog" aria-modal="true" aria-labelledby="hTram"><div class="grip"></div><div class="sh"><h2 id="hTram">Trạm hồng ngoại</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
-  <p class="d">Trạm (bộ IR QCT) phát lệnh máy lạnh và quạt thay cho LED của ESP32, nói chuyện trực tiếp với ESP32 không qua router. Trạm không trả lời thì ESP32 tự phát bằng LED của nó.</p>
+  <p class="d">Trạm (bộ IR QCT, Orvibo) phát lệnh máy lạnh và quạt thay cho LED của ESP32, nói chuyện trực tiếp với ESP32 không qua router. Mỗi thiết bị dùng một trạm chính, trạm chính mất liên lạc thì dùng trạm kia. Không trạm nào trả lời thì ESP32 tự phát bằng LED của nó.</p>
+  <p class="note org" id="trWait" hidden style="margin:0 0 8px"><svg class="i"><use href="#i-remote"/></svg><span id="trWaitTx">--</span></p>
   <div id="trSt"></div>
-  <p class="note org" id="trWait" hidden style="margin:0"><svg class="i"><use href="#i-remote"/></svg><span id="trWaitTx">--</span></p>
-  <p class="msg"></p>
-  <div class="ft"><button class="btn ghost" type="button" id="trUnpair">Bỏ ghép</button><button class="btn pri" type="button" id="trPair">Ghép trạm</button></div></div>
+  <div id="trUse" hidden>
+   <div class="lab" style="margin-top:14px">Máy lạnh dùng</div>
+   <div class="seg" id="trAcSeg" data-k="trAc" style="margin-top:8px"><button type="button" data-v="0">Trạm 1</button><button type="button" data-v="1">Trạm 2</button></div>
+   <div class="lab" style="margin-top:14px">Quạt AND-DECO dùng</div>
+   <div class="seg" id="trFanSeg" data-k="trFan" style="margin-top:8px"><button type="button" data-v="0">Trạm 1</button><button type="button" data-v="1">Trạm 2</button></div>
+   <p class="d" style="margin-top:8px">Trạm kia tự làm dự phòng khi trạm chính mất liên lạc. Mỗi lệnh chỉ phát qua một trạm, không bao giờ phát 2 lần.</p>
+  </div>
+  <div id="trMore"></div>
+  <p class="msg"></p></div>
  <div class="sheet" id="sFanIr" role="dialog" aria-modal="true" aria-labelledby="hFanIr"><div class="grip"></div><div class="sh"><h2 id="hFanIr">Remote quạt</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
   <p class="d">Bấm <b>Học</b> ở từng nút, rồi chĩa remote quạt về phía ESP32 và bấm đúng nút đó trong 15 giây.</p>
   <p class="note org" id="fiWait" hidden style="margin:0"><svg class="i"><use href="#i-remote"/></svg><span id="fiWaitTx">--</span></p>
@@ -722,22 +729,34 @@ async function cmd(o){busy++;toast('Đang gửi lệnh…',0);
  try{const r=await post('/api/cmd',o);toast(r.ok?(o.swing||!C.autoOn?'Đã gửi':'Đã gửi · tự động tạm dừng'):await r.text(),r.ok?2200:4000)}catch(e){toast('Không kết nối được ESP32',4000)}
  busy--;st()}
 // ---- (2.0) Trạm phát IR ----
-let TR=null,trT=0;
+let TR=null,trT=0,trUn=[0,0];
+// (4.5) 2 trạm: TR.trams[0..1], trạm chính của máy lạnh / quạt: TR.trAc / TR.trFan (0 = Trạm 1, 1 = Trạm 2)
 function trDraw(){const t=TR;if(!t)return;const kv=(a,b)=>'<div class="kv"><span>'+a+'</span><b>'+b+'</b></div>';
- $('trSt').innerHTML=kv('Trạng thái',!t.paired?'Chưa ghép':t.online?'Đang liên lạc':'Mất liên lạc')+
-  (t.paired?kv('Sóng',t.rssi+' dBm · kênh '+t.ch)+kv('Liên lạc gần nhất',t.seen<0?'--':t.seen+' giây trước')+
-  kv('Firmware trạm',t.fw?(t.fw/100).toFixed(2):'--')+kv('Đã phát qua trạm',t.ok+' lệnh · lỗi '+t.fail)+kv('Mã trạm',t.mac||'--'):'')+
-  kv('WiFi ESP32 ngủ tiết kiệm',t.sleep?'Bật':'Tắt (để luôn nghe trạm)');
- $('trWait').hidden=!t.pairing;if(t.pairing)$('trWaitTx').innerHTML='Đang chờ trạm… còn '+t.pairing+' giây. Cắm điện trạm: đèn trạm chớp nhanh là đang chờ ghép (nếu không, giữ nút trên trạm 5 giây).';
- $('trPair').textContent=t.paired?'Ghép lại':'Ghép trạm';$('trUnpair').hidden=!t.paired;
+ const L=t.trams||[t],now=Date.now();
+ $('trSt').innerHTML=L.map((x,i)=>{const ask=trUn[i]&&now-trUn[i]<5000;
+  return '<div style="border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0"><div class="lab">Trạm '+(i+1)+'</div>'+
+  kv('Trạng thái',!x.paired?'Chưa ghép':x.online?'Đang liên lạc':'Mất liên lạc')+
+  (x.paired?kv('Sóng',x.rssi+' dBm')+kv('Liên lạc gần nhất',x.seen<0?'--':x.seen+' giây trước')+
+  kv('Firmware trạm',x.fw?(x.fw/100).toFixed(2):'--')+kv('Đã phát qua trạm',x.ok+' lệnh · lỗi '+x.fail)+kv('Mã trạm',x.mac||'--'):'')+
+  '<div class="ft" style="margin-top:8px">'+(x.paired?'<button class="btn ghost" type="button" data-un="'+i+'">'+(ask?'Bấm lần nữa để bỏ ghép':'Bỏ ghép')+'</button>':'')+
+  '<button class="btn pri" type="button" data-pair="'+i+'">'+(x.paired?'Ghép lại':'Ghép Trạm '+(i+1))+'</button></div></div>'}).join('');
+ $('trSt').querySelectorAll('[data-pair]').forEach(b=>b.onclick=()=>trPost({pair:true,slot:+b.dataset.pair}));
+ $('trSt').querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{const i=+b.dataset.un;
+  if(trUn[i]&&Date.now()-trUn[i]<5000){trUn[i]=0;trPost({unpair:true,slot:i})}else{trUn[i]=Date.now();trDraw()}});
+ $('trUse').hidden=!t.trams;
+ if(t.trams)[['trAcSeg',t.trAc],['trFanSeg',t.trFan]].forEach(([id,v])=>$(id).querySelectorAll('button').forEach(b=>{
+  const i=+b.dataset.v;b.classList.toggle('on',i==v);b.disabled=i!=v&&!L[i].paired}));
+ $('trMore').innerHTML=kv('Kênh WiFi',t.ch)+kv('WiFi ESP32 ngủ tiết kiệm',t.sleep?'Bật':'Tắt (để luôn nghe trạm)');
+ const ps=(t.pairSlot||0)+1;
+ $('trWait').hidden=!t.pairing;if(t.pairing)$('trWaitTx').innerHTML='Đang chờ ghép Trạm '+ps+'… còn '+t.pairing+' giây. Cắm điện trạm: đèn trạm chớp nhanh là đang chờ ghép (nếu không, giữ nút trên trạm 5 giây).';
  clearTimeout(trT);if(cur&&cur.id=='sTram')trT=setTimeout(trLoad,1500)}
-async function trLoad(){if(!cur||cur.id!='sTram')return;const was=TR&&TR.pairing;
+async function trLoad(){if(!cur||cur.id!='sTram')return;const was=TR&&TR.pairing,ws=TR?TR.pairSlot||0:0;
  try{TR=await j('/api/tram')}catch(e){cur.querySelector('.msg').textContent='Trạm hồng ngoại chỉ cài được trong WiFi nhà';return}
- if(was&&!TR.pairing&&TR.online)toast('Đã ghép trạm',3000);trDraw()}
+ if(was&&!TR.pairing&&(TR.trams?TR.trams[ws]:TR).online)toast('Đã ghép Trạm '+(ws+1),3000);trDraw()}
 async function trPost(o){try{const r=await api('POST','/api/tram',JSON.stringify(o));if(!r.ok)throw new Error(await r.text());TR=await r.json();trDraw();st()}
  catch(e){toast(e.message&&e.message!='Failed to fetch'?e.message:'Chỉ làm được trong WiFi nhà',4000)}}
-$('trPair').onclick=()=>trPost({pair:true});
-twice($('trUnpair'),'Bấm lần nữa để bỏ ghép trạm',()=>trPost({unpair:true}));
+['trAcSeg','trFanSeg'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.classList.contains('on'))return;
+ trPost({[$(id).dataset.k]:+b.dataset.v})}));
 // ---- (1.5) Quạt điều khiển bằng hồng ngoại ----
 // (2.8) 2 quạt: FANI 0 = IRIS (s.fanDev), 1 = AND-DECO (s.fan2Dev); mỗi loại quạt có bộ nút riêng
 const FKS={iris:{k:['power','up','down','cont','nat','all','lr','ud','ton','toff'],
@@ -751,7 +770,8 @@ function FKT(f){return FKS[(f&&f.type)||'anddeco']}
 async function fanCmd(o){busy++;toast('Đang gửi lệnh…',0);o=Object.assign({f:FANI},o);
  try{const r=await post('/api/fan',o);toast(r.ok?(o.fix?'Đã sửa trạng thái':'Đã gửi'):await r.text(),r.ok?2200:4000)}catch(e){toast('Không kết nối được ESP32',4000)}
  busy--;st()}
-function fanDraw(s){if(s.tram!=null){$('dTram').textContent=s.tram>0?'Đang liên lạc: lệnh IR phát qua trạm':s.tram==0?'Mất liên lạc: đang phát bằng LED của ESP32':'Chưa ghép: lệnh IR phát bằng LED của ESP32';$('icTram').className='ic'+(s.tram>0?'':' off')}
+function fanDraw(s){if(s.tram!=null){const T=s.trams,w=v=>v>0?'liên lạc':v==0?'mất liên lạc':'chưa ghép';   // (4.5) 2 trạm
+ $('dTram').textContent=T&&T[1]>=0?'Trạm 1: '+w(T[0])+' · Trạm 2: '+w(T[1])+(s.tram>0?'':' · đang phát bằng LED của ESP32'):s.tram>0?'Đang liên lạc: lệnh IR phát qua trạm':s.tram==0?'Mất liên lạc: đang phát bằng LED của ESP32':'Chưa ghép: lệnh IR phát bằng LED của ESP32';$('icTram').className='ic'+(s.tram>0?'':' off')}
  const f=FDV(s);$('fanCard').hidden=!f;if(!f)return;
  const T=FKT(f),FK=T.k,iris=f.type=='iris';
  const nl=d=>d?FKT(d).k.filter((k,i)=>d.keys>>i&1).length:0;
