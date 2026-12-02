@@ -323,7 +323,6 @@ input[type=text]{width:100%}
    <div><small>Quạt</small><div class="st" id="fSt"><svg class="i"><use href="#i-fan"/></svg><span>--</span></div></div>
    <button class="pwr" id="fPwr" type="button" aria-label="Bật / tắt quạt"><svg class="i"><use href="#i-power"/></svg></button>
   </div>
-  <div class="seg" id="fSel" hidden style="margin:2px 0 6px"><button type="button" data-f="0">Quạt IRIS</button><button type="button" data-f="1">Quạt AND-DECO</button></div>
   <a class="note org" id="fNone" href="#set" hidden><svg class="i"><use href="#i-remote"/></svg><span style="flex:1">Chưa học remote quạt. Bấm để vào Cài đặt → Remote quạt.</span><svg class="i"><use href="#i-chev"/></svg></a>
   <div id="fCtl">
    <div class="tset">
@@ -745,19 +744,18 @@ const FKS={iris:{k:['power','up','down','cont','nat','all','lr','ud','ton','toff
   n:['Nguồn','Gió mạnh hơn','Gió yếu hơn','Gió liên tục','Gió tự nhiên','Gió mọi hướng','Đảo trái – phải','Đảo lên – xuống','Hẹn bật','Hẹn tắt']},
  anddeco:{k:['power','up','down','s360','lr','timer'],n:['Nguồn','Gió mạnh hơn','Gió yếu hơn','Xoay 360°','Xoay trái – phải','Hẹn tắt']}},
  FMD=['Gió liên tục','Gió tự nhiên','Gió mọi hướng'],FNAME=['Quạt IRIS','Quạt AND-DECO'];
-let FANI=0;try{FANI=+localStorage.getItem('fanI')||0}catch(e){}
-function FDV(s){s=s||S||{};return FANI&&s.fan2Dev?s.fan2Dev:s.fanDev}
-function FKT(f){return FKS[(f&&f.type)||'iris']}
+// (4.4) Quạt IRIS đã bỏ: chỉ còn quạt AND-DECO (FANI luôn = 1, s.fan2Dev)
+const FANI=1;
+function FDV(s){s=s||S||{};return s.fan2Dev}
+function FKT(f){return FKS[(f&&f.type)||'anddeco']}
 async function fanCmd(o){busy++;toast('Đang gửi lệnh…',0);o=Object.assign({f:FANI},o);
  try{const r=await post('/api/fan',o);toast(r.ok?(o.fix?'Đã sửa trạng thái':'Đã gửi'):await r.text(),r.ok?2200:4000)}catch(e){toast('Không kết nối được ESP32',4000)}
  busy--;st()}
 function fanDraw(s){if(s.tram!=null){$('dTram').textContent=s.tram>0?'Đang liên lạc: lệnh IR phát qua trạm':s.tram==0?'Mất liên lạc: đang phát bằng LED của ESP32':'Chưa ghép: lệnh IR phát bằng LED của ESP32';$('icTram').className='ic'+(s.tram>0?'':' off')}
- if(!s.fan2Dev&&FANI)FANI=0;
  const f=FDV(s);$('fanCard').hidden=!f;if(!f)return;
- const T=FKT(f),FK=T.k,iris=(f.type||'iris')=='iris';
+ const T=FKT(f),FK=T.k,iris=f.type=='iris';
  const nl=d=>d?FKT(d).k.filter((k,i)=>d.keys>>i&1).length:0;
- $('dFanIr').textContent='Quạt IRIS: đã học '+nl(s.fanDev)+' / 10 nút'+(s.fan2Dev?' · Quạt AND-DECO: đã học '+nl(s.fan2Dev)+' / 6 nút':'');
- $('fSel').hidden=!s.fan2Dev;$('fSel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.f==FANI));
+ $('dFanIr').textContent='Quạt AND-DECO: đã học '+nl(s.fan2Dev)+' / 6 nút';
  const has=k=>FK.indexOf(k)>=0&&!!(f.keys>>FK.indexOf(k)&1),n=FK.filter(has).length,on=!!f.on;
  $('fNone').hidden=n>0;$('fCtl').hidden=!n;
  $('fSt').innerHTML=ico(on?'fan':'power')+'<span>'+(on?'Đang chạy'+(iris?' · '+FMD[f.md]:''):'Đang tắt')+'</span>';
@@ -787,8 +785,6 @@ $('fPwr').onclick=()=>fanCmd({k:'power'});$('fUp').onclick=()=>fanBump(1);$('fDn
 ['fLR','fUD','fTon','fToff'].forEach(id=>$(id).onclick=()=>fanCmd({k:$(id).dataset.k}));
 $('fMd').querySelectorAll('button').forEach(b=>b.onclick=()=>fanCmd({k:b.dataset.k}));
 twice($('fFix'),'Bấm lần nữa để sửa (không phát lệnh tới quạt)',()=>fanCmd({fix:true}));
-$('fSel').querySelectorAll('button').forEach(b=>b.onclick=()=>{FANI=+b.dataset.f;try{localStorage.setItem('fanI',FANI)}catch(e){}
- fD=0;fTgt=null;clearTimeout(fDt);fanDraw(S);if(C&&C.fanAuto!=null)fill()});
 let FI=null,fiT=0;
 function fiDraw(){const f=FI;if(!f)return;const w=f.learn>=0,FK=FKT(f).k,FKN=FKT(f).n;
  $('hFanIr').textContent='Remote '+FNAME[f.f||0].toLowerCase();
@@ -1045,10 +1041,10 @@ function fill(){if(C.autoOn==null)return;
  $('vCool').textContent=C.coolTemp+'°C';$('dCool').textContent='Giữ '+C.coolTemp+'°C · gió '+(FANS[C.coolFan]||'giữ nguyên')+' · tăng gió khi nóng hơn '+deg(C.boostT1).replace('C','')+' / '+deg(C.boostT2).replace('C','');
  const l=dryLevel();$('vDry').textContent=l?DRY.find(d=>d[0]==l)[1]:'Riêng';
  $('dDry').textContent=C.dryByDew?'Hút ẩm khi điểm sương từ '+C.dewOn+'°, về làm lạnh từ '+C.dewOff+'°':'Theo độ ẩm: hút ẩm từ '+C.dryOn+'%, về làm lạnh từ '+C.dryOff+'%';
- $('icFanAuto').closest('.row').hidden=C.fanAuto==null;   // firmware cũ hơn 1.7: chưa có quạt tự động
- {const P=FANI&&C.f2Auto!=null?'f2':'fan',two=C.f2Auto!=null;   // (2.8) sửa cho quạt đang chọn ở thẻ Quạt
+ $('icFanAuto').closest('.row').hidden=C.f2Auto==null;   // (4.4) chỉ còn quạt AND-DECO (khóa f2...)
+ {const P='f2';
  $('vFanAuto').textContent=C[P+'Auto']?'Bật':'Tắt';$('icFanAuto').className='ic'+(C[P+'Auto']?'':' off');
- $('dFanAuto').textContent=(two?FNAME[P=='f2'?1:0]+' · ':'')+'Chạy cùng máy lạnh · máy lạnh tắt thì bật quạt khi cảm giác từ '+C[P+'OnT']+'°C · giờ ngủ mức '+C[P+'SleepLv']+(C[P+'Away']==null||P=='f2'?'':' · vắng nhà '+(+C[P+'Away']?'vẫn chạy':'tắt quạt'))}
+ $('dFanAuto').textContent=FNAME[1]+' · Chạy cùng máy lạnh · máy lạnh tắt thì bật quạt khi cảm giác từ '+C[P+'OnT']+'°C · giờ ngủ mức '+C[P+'SleepLv']}
  $('vMold').textContent=C.moldOn?C.moldMin+' phút':'Tắt';$('icMold').className='ic'+(C.moldOn?'':' off');
  $('vPause').textContent=C.pauseMin?(C.pauseMin>=60&&C.pauseMin%60==0?C.pauseMin/60+' giờ':C.pauseMin+' phút'):'Không';
  $('vTg').textContent=!C.tgOn?'Chưa cài':TGM[+C.tgMode][1];$('vTg').parentNode.className='v'+(C.tgOn?'':' mut');$('icTg').className='ic'+(C.tgOn&&+C.tgMode?'':' off');
