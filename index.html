@@ -274,7 +274,7 @@ input[type=text]{width:100%}
 </header>
 
 <p class="note red" id="bSafe" hidden><svg class="i"><use href="#i-warn"/></svg><span>ESP32 đã tự khởi động lại nhiều lần nên đang ở chế độ an toàn: tạm tắt tự động, chưa điều khiển máy lạnh.</span><button class="btn sm" id="bNormal" type="button">Chạy lại</button></p>
-<a class="note org" id="bIr" href="#set" hidden><svg class="i"><use href="#i-remote"/></svg><span style="flex:1">ESP32 chưa học remote máy lạnh: chĩa remote máy lạnh về phía bộ điều khiển hoặc trạm, bấm 1 nút bất kỳ.</span><svg class="i"><use href="#i-chev"/></svg></a>
+<a class="note org" id="bIr" href="#set" hidden><svg class="i"><use href="#i-remote"/></svg><span style="flex:1">ESP32 chưa học remote máy lạnh: chĩa remote máy lạnh về phía trạm hồng ngoại, bấm 1 nút bất kỳ.</span><svg class="i"><use href="#i-chev"/></svg></a>
 
 <!-- ===== 1. Máy lạnh (3.1: điều khiển + tự điều khiển của máy lạnh) ===== -->
 <section class="pg" id="p-ac">
@@ -284,6 +284,7 @@ input[type=text]{width:100%}
    <div class="rh"><b><svg class="i"><use href="#i-drop"/></svg><span id="vH">--%</span></b><span class="tag" id="vHtag">--</span></div>
   </div>
   <p class="more" id="vMore">--</p>
+  <p class="more" id="vRad" hidden>--</p>
  </div>
  <div class="card">
   <div class="acH">
@@ -592,7 +593,7 @@ input[type=text]{width:100%}
   <p class="d">ESP32 giữ 60 dòng gần nhất.</p></div>
 
  <div class="sheet" id="sTram" role="dialog" aria-modal="true" aria-labelledby="hTram"><div class="grip"></div><div class="sh"><h2 id="hTram">Trạm hồng ngoại</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
-  <p class="d">Trạm (bộ IR QCT, Orvibo) phát lệnh máy lạnh và quạt thay cho LED của ESP32, nói chuyện trực tiếp với ESP32 không qua router. Mỗi thiết bị dùng một trạm chính, trạm chính mất liên lạc thì dùng trạm kia. Không trạm nào trả lời thì ESP32 tự phát bằng LED của nó.</p>
+  <p class="d">Trạm (bộ IR QCT, Orvibo) phát lệnh máy lạnh và quạt (bo ESP32 không có LED phát), nói chuyện trực tiếp với ESP32 không qua router. Mỗi thiết bị dùng một trạm chính, trạm chính mất liên lạc thì dùng trạm kia. Không trạm nào trả lời thì lệnh chưa phát được và ESP32 ghi vào nhật ký.</p>
   <p class="note org" id="trWait" hidden style="margin:0 0 8px"><svg class="i"><use href="#i-remote"/></svg><span id="trWaitTx">--</span></p>
   <div id="trSt"></div>
   <div id="trUse" hidden>
@@ -785,7 +786,7 @@ async function fanCmd(o){busy++;toast('Đang gửi lệnh…',0);o=Object.assign
  try{const r=await post('/api/fan',o);toast(r.ok?(o.fix?'Đã sửa trạng thái':'Đã gửi'):await r.text(),r.ok?2200:4000)}catch(e){toast('Không kết nối được ESP32',4000)}
  busy--;st()}
 function fanDraw(s){if(s.tram!=null){const T=s.trams,w=v=>v>0?'liên lạc':v==0?'mất liên lạc':'chưa ghép';   // (4.5) 2 trạm
- const N=s.trNames||[];$('dTram').textContent=T&&T[1]>=0?(N[0]||'Trạm 1')+': '+w(T[0])+' · '+(N[1]||'Trạm 2')+': '+w(T[1])+(s.tram>0?'':' · đang phát bằng LED của ESP32'):s.tram>0?'Đang liên lạc: lệnh IR phát qua trạm':s.tram==0?'Mất liên lạc: đang phát bằng LED của ESP32':'Chưa ghép: lệnh IR phát bằng LED của ESP32';$('icTram').className='ic'+(s.tram>0?'':' off')}
+ const N=s.trNames||[];$('dTram').textContent=T&&T[1]>=0?(N[0]||'Trạm 1')+': '+w(T[0])+' · '+(N[1]||'Trạm 2')+': '+w(T[1])+(s.tram>0?'':' · lệnh IR chưa phát được'):s.tram>0?'Đang liên lạc: lệnh IR phát qua trạm':s.tram==0?'Mất liên lạc: lệnh IR chưa phát được':'Chưa ghép trạm: lệnh IR chưa phát được';$('icTram').className='ic'+(s.tram>0?'':' off')}
  const f=FDV(s);$('fanCard').hidden=!f;if(!f)return;
  const T=FKT(f),FK=T.k,iris=f.type=='iris';
  const nl=d=>d?FKT(d).k.filter((k,i)=>d.keys>>i&1).length:0;
@@ -1039,6 +1040,8 @@ async function st(){let s;try{s=S=await j('/api/status')}catch(e){$('dot').class
  $('vSrc').textContent=s.src?'Trong phòng · '+s.src:'Trong phòng';$('vT').textContent=f1(s.t)+'°';$('vH').textContent=s.rh==null?'--%':Math.round(s.rh)+'%';
  const tg=rhTag(s.rh);$('vHtag').textContent=tg[0];$('vHtag').className='tag'+(tg[1]?' '+tg[1]:'');
  $('vMore').textContent='Cảm giác như '+f1(s.feels)+'° · điểm sương '+f1(s.dew)+'°'+(s.batt>=0?' · pin nhiệt kế '+s.batt+'%':'');
+ const R=s.radar;$('vRad').hidden=!R;   // (5.1) radar LD2410C
+ if(R){const m=v=>f1(v/100)+' m',e=R.empty;$('vRad').textContent='Radar: '+(!R.ok?'mất tín hiệu':R.p?'có người'+(R.st==1||R.st==3?' · đang cử động':' · ngồi yên')+(R.dd?' · cách '+m(R.dd):''):'không có người'+(e>=3600?' · '+Math.floor(e/3600)+' giờ '+Math.floor(e%3600/60)+' phút':e>=60?' · '+Math.floor(e/60)+' phút':''))}
  const on=s.acOn,m=s.acMode,noT=!on||m=='fan';
  $('acSt').innerHTML=ico(on?MICON[m]||'snow':'power')+'<span>'+(on?(MODE_ST[m]||m||'Đang chạy'):'Đang tắt')+'</span>';
  $('pwr').classList.toggle('on',!!on);$('pwr').setAttribute('aria-label',on?'Tắt máy lạnh':'Bật máy lạnh');
