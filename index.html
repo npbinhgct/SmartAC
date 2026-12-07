@@ -480,6 +480,10 @@ input[type=text]{width:100%}
  <div class="card list">
   <button class="row" type="button" data-sheet="sPause"><span class="ic"><svg class="i"><use href="#i-remote"/></svg></span><span class="tx"><span class="t">Khi bạn tự chỉnh máy</span><span class="d" id="dPause">Bấm remote hay chỉnh trên điện thoại thì máy theo ý bạn</span></span><span class="v"><span id="vPause">--</span><svg class="i"><use href="#i-chev"/></svg></span></button>
  </div>
+ <h3 class="gl">Cảm biến và dữ liệu</h3>
+ <div class="card list">
+  <button class="row" type="button" data-sheet="sSens"><span class="ic"><svg class="i"><use href="#i-therm"/></svg></span><span class="tx"><span class="t">Bù nhiệt độ cảm biến</span><span class="d" id="dSens">--</span></span><span class="v"><svg class="i"><use href="#i-chev"/></svg></span></button>
+ </div>
  <h3 class="gl">Tiền điện và vệ sinh</h3>
  <div class="card list">
   <button class="row" type="button" data-sheet="sPower"><span class="ic"><svg class="i"><use href="#i-bolt"/></svg></span><span class="tx"><span class="t">Công suất và giá điện</span><span class="d" id="dPower">--</span></span><span class="v"><svg class="i"><use href="#i-chev"/></svg></span></button>
@@ -585,6 +589,12 @@ input[type=text]{width:100%}
   <div class="fld"><label for="pPrice">Giá điện<span class="d">Theo hóa đơn tiền điện</span></label><div class="num"><input id="pPrice" inputmode="numeric" type="text"><span>đ/kWh</span></div></div>
   <div class="fld"><label for="pFan">Khi chỉ chạy quạt<span class="d">Thường khoảng 40 W</span></label><div class="num"><input id="pFan" inputmode="numeric" type="text"><span>W</span></div></div>
   <p class="msg"></p><div class="ft"><button class="btn" type="button" data-close>Hủy</button><button class="btn pri" type="button" data-save>Lưu</button></div></div>
+ <div class="sheet" id="sSens" role="dialog" aria-modal="true" aria-labelledby="hSens"><div class="grip"></div><div class="sh"><h2 id="hSens">Bù nhiệt độ cảm biến</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
+  <p class="d">Cảm biến đặt sát chip ESP32 có thể đọc cao hơn nhiệt độ phòng. Đặt nhiệt kế khác cạnh bộ điều khiển, lấy số nhiệt kế trừ số trên app rồi nhập vào đây (ví dụ nhiệt kế 26,2°, app 27,0° thì bù −0,8°C). Độ ẩm tự tính lại theo.</p>
+  <div class="fld"><label>Bù nhiệt độ</label><div class="stp"><button class="sq sm" type="button" id="tOf-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="tOf">--</b><button class="sq sm" type="button" id="tOf+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
+  <p class="note" id="aiInfo">--</p>
+  <p class="msg"></p><div class="ft"><button class="btn" type="button" data-close>Hủy</button><button class="btn pri" type="button" data-save>Lưu</button></div></div>
+
  <div class="sheet" id="sFilter" role="dialog" aria-modal="true" aria-labelledby="hFilter"><div class="grip"></div><div class="sh"><h2 id="hFilter">Nhắc vệ sinh</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
   <p class="d">Lưới lọc bẩn làm máy kém mát và tốn điện hơn. Nhắc sau mỗi:</p>
   <div class="pills" id="fH"></div>
@@ -970,6 +980,8 @@ const OPEN={
  sCloud:()=>{$('cLan').hidden=MQ&&!lanOk;$('cMq').hidden=!MQ;$('pk').textContent='';$('pkQr').innerHTML='';cloudSt()},
  sTech:()=>{tech();sys().then(tech)},
  sPower:()=>{$('pAc').value=M?M.acW:'';$('pPrice').value=M?M.price:'';$('pFan').value=M?M.fanW:''},
+ sSens:()=>{stepper('tOf',C.tOff||0,-5,5,0.1,v=>(v>0?'+':v<0?'−':'')+f1(Math.abs(v))+'°C');$('aiInfo').textContent='Dữ liệu cho AI tự học: đang tải…';   // (5.6)
+  j('/api/ai/info').then(x=>{$('aiInfo').textContent='Dữ liệu cho AI tự học: '+x.pts.toLocaleString('vi-VN')+' điểm (5 phút / điểm, khoảng '+Math.floor(x.pts*x.stepS/86400)+' ngày) · '+x.ev+' lần chỉnh tay'}).catch(()=>{$('aiInfo').textContent='Dữ liệu cho AI tự học: chỉ xem được khi ở trong WiFi nhà'})},
  sFilter:()=>{const L=[[200,'200 giờ'],[300,'300 giờ'],[500,'500 giờ'],[0,'Không nhắc']];if(M&&!L.find(x=>x[0]==M.filterH))L.unshift([M.filterH,M.filterH+' giờ']);pills($('fH'),L,M?M.filterH:300)},};
 // ---- Lưu từng pop-up ----
 async function saveMeter(o,s){const m=s.querySelector('.msg');m.textContent='Đang lưu…';
@@ -979,6 +991,7 @@ const SAVE={
   if(!(a>=100&&a<=6000)){s.querySelector('.msg').textContent='Công suất máy lạnh từ 100 đến 6000 W';return}
   if(!(p>=500&&p<=20000)){s.querySelector('.msg').textContent='Giá điện từ 500 đến 20.000 đ/kWh';return}
   saveMeter({acW:a,price:p,fanW:f>=5&&f<=300?f:40},s)},
+ sSens:s=>save({tOff:+$('tOf').dataset.v},s),
  sFilter:s=>saveMeter({filterH:+$('fH').dataset.v},s),
  sCool:s=>{const b1=+$('b1').dataset.v,b2=+$('b2').dataset.v;if(b2<=b1){s.querySelector('.msg').textContent='Mức quạt Cao phải lớn hơn mức quạt Vừa';return}
   save({coolTemp:+$('cT').dataset.v,coolFan:$('cFan').dataset.v,boostT1:b1,boostT2:b2},s)},
@@ -1083,6 +1096,7 @@ $('irTest').onclick=async()=>{toast('Đang phát…',0);try{const r=await post('
 $('tgTest').onclick=async()=>{toast('Đang gửi thử…',0);try{const r=await post('/api/tgtest',{});toast(await r.text(),r.ok?3000:6000)}catch(e){toast('Không kết nối được ESP32',4000)}};
 // ---- Các dòng tóm tắt ----
 function fill(){if(C.autoOn==null)return;
+ if(C.tOff!=null){const o=+C.tOff;$('dSens').textContent=o?'Đang bù '+(o>0?'+':'−')+f1(Math.abs(o))+'°C cho SHT40':'Chưa bù (cảm biến đọc thẳng)'}   // (5.6)
  $('qAuto').checked=C.autoOn;$('qSleep').checked=C.sleepOn;
  $('vCool').textContent=C.coolTemp+'°C';$('dCool').textContent='Giữ '+C.coolTemp+'°C · gió '+(FANS[C.coolFan]||'giữ nguyên')+' · tăng gió khi nóng hơn '+deg(C.boostT1).replace('C','')+' / '+deg(C.boostT2).replace('C','');
  const l=dryLevel();$('vDry').textContent=l?DRY.find(d=>d[0]==l)[1]:'Riêng';
