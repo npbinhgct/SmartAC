@@ -532,7 +532,9 @@ input[type=text]{width:100%}
   <p class="note" id="aState"></p>
   <div class="fcol"><label for="aPh">Điện thoại của người trong nhà (IP cố định hoặc địa chỉ MAC WiFi, tối đa 3, cách nhau dấu phẩy)</label><input class="inp" id="aPh" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.31.50"></div>
   <div class="lab">Tính là đã ra ngoài sau</div><div class="pills" id="aAfter"></div>
-  <div id="aRadBox" hidden><div class="lab">Tầm radar (xa hơn thì bắt cả vùng máy lạnh / cửa, dễ báo nhầm có người)</div><div class="pills" id="aRad"></div></div>
+  <div id="aRadBox" hidden><div class="lab">Tầm radar (xa hơn thì bắt cả vùng máy lạnh / cửa, dễ báo nhầm có người)</div><div class="pills" id="aRad"></div>
+   <p class="note" id="aCalTx" style="margin-top:10px">Radar báo nhầm có người vì quạt / cánh đảo gió? Bật quạt và máy lạnh như bình thường, bấm "Hiệu chỉnh radar" rồi ra khỏi phòng 3 phút: ESP32 đo nhiễu khi phòng trống và tự đặt lại độ nhạy.</p>
+   <div class="ft" style="justify-content:flex-start"><button class="btn" type="button" id="aCal">Hiệu chỉnh radar (3 phút)</button><button class="btn ghost" type="button" id="aCalRst">Độ nhạy mặc định</button></div></div>
   <p class="msg"></p><div class="ft"><button class="btn" type="button" data-close>Hủy</button><button class="btn pri" type="button" data-save>Lưu</button></div></div>
 
  <div class="sheet" id="sFanAuto" role="dialog" aria-modal="true" aria-labelledby="hFanAuto"><div class="grip"></div><div class="sh"><h2 id="hFanAuto">Quạt tự điều khiển</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
@@ -1032,7 +1034,9 @@ function awDraw(){if(C.awAc==null)return;const p=$('p-away');
  p.querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,l=AW_LIM[k],v=Math.max(l[0],Math.min(l[1],+C[k]+ +b.dataset.d));
   if(v!=+C[k])awSet(k,v,true)});
  $('qAway').onchange=e=>save(e.target.checked?{autoAway:true}:{autoAway:false,away:false});
- $('awDet').onclick=e=>{if(!e.target.closest('.sw'))openSheet('sAway')};
+ $('aCal').onclick=async()=>{const r=await post('/api/radar/calib',{sec:180});toast(await r.text(),5000)};   // (5.5) chỉ trong WiFi nhà
+$('aCalRst').onclick=async()=>{const r=await post('/api/radar/calib',{reset:true});toast(await r.text(),4000)};
+$('awDet').onclick=e=>{if(!e.target.closest('.sw'))openSheet('sAway')};
  $('awDet').onkeydown=e=>{if((e.key=='Enter'||e.key==' ')&&e.target==$('awDet')){e.preventDefault();openSheet('sAway')}}}
 // ---- Trạng thái (mỗi 5 giây) ----
 function rhTag(h){return h==null||isNaN(h)?['--','']:h<40?['Khô','blue']:h<=60?['Dễ chịu','']:h<=70?['Hơi ẩm','org']:['Rất ẩm','org']}
