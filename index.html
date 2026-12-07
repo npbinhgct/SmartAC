@@ -528,7 +528,7 @@ input[type=text]{width:100%}
   <p class="msg"></p><div class="ft"><button class="btn" type="button" data-close>Hủy</button><button class="btn pri" type="button" data-save>Lưu</button></div></div>
 
  <div class="sheet" id="sAway" role="dialog" aria-modal="true" aria-labelledby="hAway"><div class="grip"></div><div class="sh"><h2 id="hAway">Tự nhận biết khi ra khỏi nhà</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
-  <div class="fld"><label for="aOn">Dùng tính năng này<span class="d">ESP32 biết cả nhà đã đi khi điện thoại rời WiFi nhà</span></label><label class="sw"><input type="checkbox" id="aOn"><span></span></label></div>
+  <div class="fld"><label for="aOn">Dùng tính năng này<span class="d">ESP32 biết cả nhà đã đi khi điện thoại rời WiFi nhà và radar (nếu có) không thấy ai</span></label><label class="sw"><input type="checkbox" id="aOn"><span></span></label></div>
   <p class="note" id="aState"></p>
   <div class="fcol"><label for="aPh">Điện thoại của người trong nhà (IP cố định hoặc địa chỉ MAC WiFi, tối đa 3, cách nhau dấu phẩy)</label><input class="inp" id="aPh" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.31.50"></div>
   <div class="lab">Tính là đã ra ngoài sau</div><div class="pills" id="aAfter"></div>
@@ -888,8 +888,11 @@ const dayTxt=w=>w==127?'Hằng ngày':w==62?'T2 – T6':w==65?'T7, CN':DAYS.filt
 const dryLevel=()=>{if(!C.dryByDew)return null;const x=DRY.find(d=>d[3]==C.dewOn&&d[4]==C.dewOff);return x?x[0]:null};
 const fanList=(m,curF)=>{const l=[['','Giữ nguyên']].concat((S.fans[m]||[]).map(f=>[f,FANS[f]||f]));if(curF&&!l.find(x=>x[0]==curF))l.push([curF,FANS[curF]||curF]);return l};
 const ago=x=>x==null||x<0?'chưa thấy':x<90?'vừa thấy':x<3600?'thấy '+Math.round(x/60)+' phút trước':'thấy '+Math.round(x/3600)+' giờ trước';
+function radTxt(){const R=S&&S.radar;if(!R)return '';const e=R.empty;   // (5.2)
+ return 'radar: '+(!R.ok?'mất tín hiệu (chỉ theo điện thoại)':R.p?'có người':'trống'+(e>=60?' '+Math.floor(e/60)+' phút':''))}
 function presTxt(p){if(!C.autoAway)return 'Đang tắt: máy lạnh chạy như bình thường dù có ai ở nhà hay không.';if(!p)return 'Chưa có điện thoại nào, hoặc ESP32 chưa thấy điện thoại.';
- return (p.home==1?'Có người ở nhà':p.home==0?'Không ai ở nhà':'Đang kiểm tra')+' · '+p.phones.map(x=>(x.id||x.ip)+(x.id&&x.ip&&x.id!=x.ip?' ('+x.ip+')':x.id&&!x.ip?' (đang tìm IP)':'')+': '+ago(x.ago)).join(' · ')}
+ const r=radTxt();
+ return (p.home==1?'Có người ở nhà':p.home==0?'Không ai ở nhà':'Đang kiểm tra')+(p.phones.length?' · ':'')+p.phones.map(x=>(x.id||x.ip)+(x.id&&x.ip&&x.id!=x.ip?' ('+x.ip+')':x.id&&!x.ip?' (đang tìm IP)':'')+': '+ago(x.ago)).join(' · ')+(r?' · '+r:'')}
 // ---- Nhật ký ----
 const vnd=n=>Math.round(n).toLocaleString('vi-VN')+' đ',kwh=wh=>(wh/1000).toFixed(wh<10000?2:1).replace('.',',')+' kWh';
 async function meter(){try{M=await j('/api/meter')}catch(e){return}
@@ -944,7 +947,7 @@ const OPEN={
   const show=v=>{$('dryCus').hidden=v!='cus'};opts($('dryOpts'),L,l,show);show(l);
   stepper('dwOn',C.dewOn,15,26,1,v=>v+'°C');stepper('dwOff',C.dewOff,12,25,1,v=>v+'°C');pills($('dFan'),fanList('dry',C.dryFan),C.dryFan||'')},
  sAway:()=>{$('aOn').checked=!!C.autoAway;$('aPh').value=C.phones||'';$('aState').textContent=presTxt(S.pres);
-  pills($('aAfter'),[[10,'10 phút'],[20,'20 phút'],[30,'30 phút'],[60,'1 giờ']].concat([10,20,30,60].includes(+C.awayAfter)?[]:[[C.awayAfter,C.awayAfter+' phút']]),C.awayAfter||20);
+  pills($('aAfter'),[[10,'10 phút'],[20,'20 phút'],[30,'30 phút'],[45,'45 phút'],[60,'1 giờ']].concat([10,20,30,45,60].includes(+C.awayAfter)?[]:[[C.awayAfter,C.awayAfter+' phút']]),C.awayAfter||20);
   },
  sFanAuto:()=>{const P=FANI?'f2':'fan';$('hFanAuto').textContent='Tự điều khiển · '+FNAME[FANI];$('faLvD').textContent=FANI?'Cần bật Chế độ ngủ':'Kèm gió liên tục (cần bật Chế độ ngủ)';
   $('faOn').checked=!!C[P+'Auto'];stepper('faT1',C[P+'OnT']||29,24,35,1,deg);stepper('faT0',C[P+'OffT']||28,20,34,1,deg);
@@ -1000,7 +1003,7 @@ function awDraw(){if(C.awAc==null)return;const p=$('p-away');
  $('awBi').className='bi'+(C.away?' org':'');$('awAutoOff').hidden=!!C.autoOn;
  $('qAway').checked=!!C.autoAway;$('icAway').className='ic'+(C.autoAway?'':' off');
  const ph=String(C.phones||'').split(',').map(x=>x.trim()).filter(Boolean);
- $('dAway').textContent=ph.length?'Theo điện thoại '+ph.join(', ')+' · sau '+C.awayAfter+' phút':'Chưa có điện thoại nào · bấm để thêm';
+ $('dAway').textContent=ph.length?'Theo điện thoại '+ph.join(', ')+(S.radar?' và radar':'')+' · sau '+C.awayAfter+' phút':S.radar?'Theo radar · sau '+C.awayAfter+' phút':'Chưa có điện thoại nào · bấm để thêm';   // (5.2)
  p.querySelectorAll('.seg[data-k]').forEach(e=>segOn(e,+C[e.dataset.k]));
  p.querySelectorAll('input[type=checkbox][data-k]').forEach(e=>e.checked=!!+C[e.dataset.k]);
  p.querySelectorAll('input[type=time][data-k]').forEach(e=>{if(document.activeElement!==e)e.value=C[e.dataset.k]||''});
