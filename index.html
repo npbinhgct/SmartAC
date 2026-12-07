@@ -532,6 +532,7 @@ input[type=text]{width:100%}
   <p class="note" id="aState"></p>
   <div class="fcol"><label for="aPh">Điện thoại của người trong nhà (IP cố định hoặc địa chỉ MAC WiFi, tối đa 3, cách nhau dấu phẩy)</label><input class="inp" id="aPh" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.31.50"></div>
   <div class="lab">Tính là đã ra ngoài sau</div><div class="pills" id="aAfter"></div>
+  <div id="aRadBox" hidden><div class="lab">Tầm radar (xa hơn thì bắt cả vùng máy lạnh / cửa, dễ báo nhầm có người)</div><div class="pills" id="aRad"></div></div>
   <p class="msg"></p><div class="ft"><button class="btn" type="button" data-close>Hủy</button><button class="btn pri" type="button" data-save>Lưu</button></div></div>
 
  <div class="sheet" id="sFanAuto" role="dialog" aria-modal="true" aria-labelledby="hFanAuto"><div class="grip"></div><div class="sh"><h2 id="hFanAuto">Quạt tự điều khiển</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
@@ -948,6 +949,7 @@ const OPEN={
   stepper('dwOn',C.dewOn,15,26,1,v=>v+'°C');stepper('dwOff',C.dewOff,12,25,1,v=>v+'°C');pills($('dFan'),fanList('dry',C.dryFan),C.dryFan||'')},
  sAway:()=>{$('aOn').checked=!!C.autoAway;$('aPh').value=C.phones||'';$('aState').textContent=presTxt(S.pres);
   pills($('aAfter'),[[10,'10 phút'],[20,'20 phút'],[30,'30 phút'],[45,'45 phút'],[60,'1 giờ']].concat([10,20,30,45,60].includes(+C.awayAfter)?[]:[[C.awayAfter,C.awayAfter+' phút']]),C.awayAfter||20);
+  $('aRadBox').hidden=C.radGate==null;if(C.radGate!=null)pills($('aRad'),[[4,'3,75 m'],[5,'4,5 m'],[6,'5,25 m'],[8,'Tối đa 6,75 m']].concat([4,5,6,8].includes(+C.radGate)?[]:[[C.radGate,f1(C.radGate*0.75+0.75)+' m']]),C.radGate);   // (5.4)
   },
  sFanAuto:()=>{const P=FANI?'f2':'fan';$('hFanAuto').textContent='Tự điều khiển · '+FNAME[FANI];$('faLvD').textContent=FANI?'Cần bật Chế độ ngủ':'Kèm gió liên tục (cần bật Chế độ ngủ)';
   $('faOn').checked=!!C[P+'Auto'];stepper('faT1',C[P+'OnT']||29,24,35,1,deg);stepper('faT0',C[P+'OffT']||28,20,34,1,deg);
@@ -982,7 +984,7 @@ const SAVE={
   if(v=='cus'){const a=+$('dwOn').dataset.v,b=+$('dwOff').dataset.v;if(b>=a){s.querySelector('.msg').textContent='Ngưỡng về làm lạnh phải thấp hơn ngưỡng hút ẩm';return}save({dryByDew:true,dewOn:a,dewOff:b,dryFan:fan},s);return}
   const d=DRY.find(x=>x[0]==v);save({dryByDew:true,dewOn:d[3],dewOff:d[4],dryFan:fan},s)},
  sAway:s=>save({...($('aOn').checked?{}:{away:false}),
-  autoAway:$('aOn').checked,phones:$('aPh').value.trim(),awayAfter:+$('aAfter').dataset.v},s),
+  autoAway:$('aOn').checked,phones:$('aPh').value.trim(),awayAfter:+$('aAfter').dataset.v,...(C.radGate!=null&&$('aRad').dataset.v?{radGate:+$('aRad').dataset.v}:{})},s),
  sFanAuto:s=>{const t1=+$('faT1').dataset.v,t0=+$('faT0').dataset.v;if(t0>=t1){s.querySelector('.msg').textContent='Nhiệt độ tắt quạt phải thấp hơn nhiệt độ bật quạt';return}
   const P=FANI?'f2':'fan';save({[P+'Auto']:$('faOn').checked,[P+'OnT']:t1,[P+'OffT']:t0,[P+'SleepLv']:+$('faLv').dataset.v},s)},
  sMold:s=>save({moldOn:$('mOn').checked,moldMin:+$('mMin').dataset.v},s),
