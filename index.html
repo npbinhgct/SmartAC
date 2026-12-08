@@ -480,7 +480,7 @@ input[type=text]{width:100%}
  </div>
  <h3 class="gl">Cảm biến và dữ liệu</h3>
  <div class="card list">
-  <button class="row" type="button" data-sheet="sSens"><span class="ic"><svg class="i"><use href="#i-therm"/></svg></span><span class="tx"><span class="t">Bù nhiệt độ cảm biến</span><span class="d" id="dSens">--</span></span><span class="v"><svg class="i"><use href="#i-chev"/></svg></span></button>
+  <button class="row" type="button" data-sheet="sSens"><span class="ic"><svg class="i"><use href="#i-therm"/></svg></span><span class="tx"><span class="t">Bù nhiệt độ cảm biến</span><span class="d" id="dSensB">--</span></span><span class="v"><svg class="i"><use href="#i-chev"/></svg></span></button>
  </div>
  <h3 class="gl">Tiền điện và vệ sinh</h3>
  <div class="card list">
@@ -1107,7 +1107,7 @@ function cgTxt(){const r=S&&S.ref;if(!r)return 'Chưa có số đo CGDK2';   // 
  const cg=r.ago<0?'chưa nhận CGDK2 (kiểm tra trạm cảm biến)':'CGDK2 '+f1(r.t)+'° '+Math.round(r.rh)+'%'+(r.batt>=0?' · pin '+r.batt+'%':'')+(r.ago>600?' · '+Math.round(r.ago/60)+' phút trước':'');
  return cg+' · cảm biến thô '+f1(r.rawT)+'° '+Math.round(r.rawRh)+'% · '+(r.use?'đang bù '+sg(r.offT)+'°C, '+sg(r.offRh)+'% ('+r.n+' lần so)':'đang học '+r.n+'/'+r.need+' lần so (phòng phải ổn định)')}
 function fill(){if(C.autoOn==null)return;
- if(C.tOff!=null){const o=+C.tOff,r=S&&S.ref;$('dSens').textContent=r&&r.use&&C.cgAuto?'Tự bù theo CGDK2: '+sg(r.offT)+'°C, '+sg(r.offRh)+'% độ ẩm':C.cgAuto&&r?'Đang học theo CGDK2 ('+r.n+'/'+r.need+')'+(o?' · tạm bù tay '+sg(o)+'°C':''):o?'Đang bù '+sg(o)+'°C cho SHT40':'Chưa bù (cảm biến đọc thẳng)'}   // (5.6) (5.7)
+ if(C.tOff!=null){const o=+C.tOff,r=S&&S.ref;$('dSensB').textContent=r&&r.use&&C.cgAuto?'Tự bù theo CGDK2: '+sg(r.offT)+'°C, '+sg(r.offRh)+'% độ ẩm':C.cgAuto&&r?'Đang học theo CGDK2 ('+r.n+'/'+r.need+')'+(o?' · tạm bù tay '+sg(o)+'°C':''):o?'Đang bù '+sg(o)+'°C cho SHT40':'Chưa bù (cảm biến đọc thẳng)'}   // (5.6) (5.7)
  $('qAuto').checked=C.autoOn;$('qSleep').checked=C.sleepOn;
  $('vCool').textContent=C.coolTemp+'°C';$('dCool').textContent='Giữ '+C.coolTemp+'°C · gió '+(FANS[C.coolFan]||'giữ nguyên')+' · tăng gió khi nóng hơn '+deg(C.boostT1).replace('C','')+' / '+deg(C.boostT2).replace('C','');
  const l=dryLevel();$('vDry').textContent=l?DRY.find(d=>d[0]==l)[1]:'Riêng';
