@@ -592,6 +592,11 @@ input[type=text]{width:100%}
  <div class="sheet" id="sSens" role="dialog" aria-modal="true" aria-labelledby="hSens"><div class="grip"></div><div class="sh"><h2 id="hSens">Bù nhiệt độ cảm biến</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
   <p class="d">Cảm biến đặt sát chip ESP32 có thể đọc cao hơn nhiệt độ phòng. Đặt nhiệt kế khác cạnh bộ điều khiển, lấy số nhiệt kế trừ số trên app rồi nhập vào đây (ví dụ nhiệt kế 26,2°, app 27,0° thì bù −0,8°C). Độ ẩm tự tính lại theo.</p>
   <div class="fld"><label>Bù nhiệt độ</label><div class="stp"><button class="sq sm" type="button" id="tOf-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="tOf">--</b><button class="sq sm" type="button" id="tOf+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
+  <div id="cgBox" hidden>
+   <div class="fld"><label for="cgOn">Tự bù theo nhiệt kế CGDK2<span class="d">Đặt CGDK2 sát bộ điều khiển: ESP32 tự học độ lệch nhiệt độ và độ ẩm của cảm biến (lúc phòng ổn định), đủ 30 lần so thì tự bù. Khi đang tự bù, ô bù tay ở trên không dùng.</span></label><label class="sw"><input type="checkbox" id="cgOn"><span></span></label></div>
+   <p class="note" id="cgTx">--</p>
+   <div class="ft" style="justify-content:flex-start"><button class="btn ghost" type="button" id="cgRst">Học lại từ đầu</button></div>
+  </div>
   <p class="note" id="aiInfo">--</p>
   <p class="msg"></p><div class="ft"><button class="btn" type="button" data-close>Hủy</button><button class="btn pri" type="button" data-save>Lưu</button></div></div>
 
@@ -980,7 +985,8 @@ const OPEN={
  sCloud:()=>{$('cLan').hidden=MQ&&!lanOk;$('cMq').hidden=!MQ;$('pk').textContent='';$('pkQr').innerHTML='';cloudSt()},
  sTech:()=>{tech();sys().then(tech)},
  sPower:()=>{$('pAc').value=M?M.acW:'';$('pPrice').value=M?M.price:'';$('pFan').value=M?M.fanW:''},
- sSens:()=>{stepper('tOf',C.tOff||0,-5,5,0.1,v=>(v>0?'+':v<0?'−':'')+f1(Math.abs(v))+'°C');$('aiInfo').textContent='Dữ liệu cho AI tự học: đang tải…';   // (5.6)
+ sSens:()=>{stepper('tOf',C.tOff||0,-5,5,0.1,v=>(v>0?'+':v<0?'−':'')+f1(Math.abs(v))+'°C');
+  $('cgBox').hidden=C.cgAuto==null;$('cgOn').checked=!!C.cgAuto;$('cgTx').textContent=cgTxt();   // (5.7)$('aiInfo').textContent='Dữ liệu cho AI tự học: đang tải…';   // (5.6)
   j('/api/ai/info').then(x=>{$('aiInfo').textContent='Dữ liệu cho AI tự học: '+x.pts.toLocaleString('vi-VN')+' điểm (5 phút / điểm, khoảng '+Math.floor(x.pts*x.stepS/86400)+' ngày) · '+x.ev+' lần chỉnh tay'}).catch(()=>{$('aiInfo').textContent='Dữ liệu cho AI tự học: chỉ xem được khi ở trong WiFi nhà'})},
  sFilter:()=>{const L=[[200,'200 giờ'],[300,'300 giờ'],[500,'500 giờ'],[0,'Không nhắc']];if(M&&!L.find(x=>x[0]==M.filterH))L.unshift([M.filterH,M.filterH+' giờ']);pills($('fH'),L,M?M.filterH:300)},};
 // ---- Lưu từng pop-up ----
@@ -991,7 +997,7 @@ const SAVE={
   if(!(a>=100&&a<=6000)){s.querySelector('.msg').textContent='Công suất máy lạnh từ 100 đến 6000 W';return}
   if(!(p>=500&&p<=20000)){s.querySelector('.msg').textContent='Giá điện từ 500 đến 20.000 đ/kWh';return}
   saveMeter({acW:a,price:p,fanW:f>=5&&f<=300?f:40},s)},
- sSens:s=>save({tOff:+$('tOf').dataset.v},s),
+ sSens:s=>save({tOff:+$('tOf').dataset.v,...(C.cgAuto!=null?{cgAuto:$('cgOn').checked}:{})},s),
  sFilter:s=>saveMeter({filterH:+$('fH').dataset.v},s),
  sCool:s=>{const b1=+$('b1').dataset.v,b2=+$('b2').dataset.v;if(b2<=b1){s.querySelector('.msg').textContent='Mức quạt Cao phải lớn hơn mức quạt Vừa';return}
   save({coolTemp:+$('cT').dataset.v,coolFan:$('cFan').dataset.v,boostT1:b1,boostT2:b2},s)},
@@ -1047,7 +1053,8 @@ function awDraw(){if(C.awAc==null)return;const p=$('p-away');
  p.querySelectorAll('button[data-d]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,l=AW_LIM[k],v=Math.max(l[0],Math.min(l[1],+C[k]+ +b.dataset.d));
   if(v!=+C[k])awSet(k,v,true)});
  $('qAway').onchange=e=>save(e.target.checked?{autoAway:true}:{autoAway:false,away:false});
- $('aCal').onclick=async()=>{const r=await post('/api/radar/calib',{sec:180});toast(await r.text(),5000)};   // (5.5) chỉ trong WiFi nhà
+ $('cgRst').onclick=async()=>{const r=await post('/api/settings',{cgReset:true});toast(r.ok?'Đã xóa độ lệch đã học, ESP32 học lại từ đầu':await r.text(),4000)};   // (5.7)
+$('aCal').onclick=async()=>{const r=await post('/api/radar/calib',{sec:180});toast(await r.text(),5000)};   // (5.5) chỉ trong WiFi nhà
 $('aCalRst').onclick=async()=>{const r=await post('/api/radar/calib',{reset:true});toast(await r.text(),4000)};
 $('awDet').onclick=e=>{if(!e.target.closest('.sw'))openSheet('sAway')};
  $('awDet').onkeydown=e=>{if((e.key=='Enter'||e.key==' ')&&e.target==$('awDet')){e.preventDefault();openSheet('sAway')}}}
@@ -1095,8 +1102,12 @@ $('qSleep').onchange=e=>save({sleepOn:e.target.checked});
 $('irTest').onclick=async()=>{toast('Đang phát…',0);try{const r=await post('/api/irtest',{});toast(await r.text(),r.ok?4000:6000)}catch(e){toast('Không kết nối được ESP32',4000)}};
 $('tgTest').onclick=async()=>{toast('Đang gửi thử…',0);try{const r=await post('/api/tgtest',{});toast(await r.text(),r.ok?3000:6000)}catch(e){toast('Không kết nối được ESP32',4000)}};
 // ---- Các dòng tóm tắt ----
+const sg=v=>(v>0?'+':v<0?'−':'')+f1(Math.abs(v));
+function cgTxt(){const r=S&&S.ref;if(!r)return 'Chưa có số đo CGDK2';   // (5.7)
+ const cg=r.ago<0?'chưa nghe thấy CGDK2 (kiểm tra pin, để gần bộ điều khiển)':'CGDK2 '+f1(r.t)+'° '+Math.round(r.rh)+'%'+(r.batt>=0?' · pin '+r.batt+'%':'')+(r.ago>600?' · '+Math.round(r.ago/60)+' phút trước':'');
+ return cg+' · cảm biến thô '+f1(r.rawT)+'° '+Math.round(r.rawRh)+'% · '+(r.use?'đang bù '+sg(r.offT)+'°C, '+sg(r.offRh)+'% ('+r.n+' lần so)':'đang học '+r.n+'/'+r.need+' lần so (phòng phải ổn định)')}
 function fill(){if(C.autoOn==null)return;
- if(C.tOff!=null){const o=+C.tOff;$('dSens').textContent=o?'Đang bù '+(o>0?'+':'−')+f1(Math.abs(o))+'°C cho SHT40':'Chưa bù (cảm biến đọc thẳng)'}   // (5.6)
+ if(C.tOff!=null){const o=+C.tOff,r=S&&S.ref;$('dSens').textContent=r&&r.use&&C.cgAuto?'Tự bù theo CGDK2: '+sg(r.offT)+'°C, '+sg(r.offRh)+'% độ ẩm':C.cgAuto&&r?'Đang học theo CGDK2 ('+r.n+'/'+r.need+')'+(o?' · tạm bù tay '+sg(o)+'°C':''):o?'Đang bù '+sg(o)+'°C cho SHT40':'Chưa bù (cảm biến đọc thẳng)'}   // (5.6) (5.7)
  $('qAuto').checked=C.autoOn;$('qSleep').checked=C.sleepOn;
  $('vCool').textContent=C.coolTemp+'°C';$('dCool').textContent='Giữ '+C.coolTemp+'°C · gió '+(FANS[C.coolFan]||'giữ nguyên')+' · tăng gió khi nóng hơn '+deg(C.boostT1).replace('C','')+' / '+deg(C.boostT2).replace('C','');
  const l=dryLevel();$('vDry').textContent=l?DRY.find(d=>d[0]==l)[1]:'Riêng';
