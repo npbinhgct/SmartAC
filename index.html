@@ -984,7 +984,7 @@ const OPEN={
  sPower:()=>{$('pAc').value=M?M.acW:'';$('pPrice').value=M?M.price:'';$('pFan').value=M?M.fanW:''},
  sSens:()=>{stepper('tOf',C.tOff||0,-5,5,0.1,v=>(v>0?'+':v<0?'−':'')+f1(Math.abs(v))+'°C');
   $('cgBox').hidden=C.cgAuto==null;$('cgOn').checked=!!C.cgAuto;$('cgTx').textContent=cgTxt();   // (5.7)$('aiInfo').textContent='Dữ liệu cho AI tự học: đang tải…';   // (5.6)
-  j('/api/ai/info').then(x=>{$('aiInfo').textContent='Dữ liệu cho AI tự học: '+x.pts.toLocaleString('vi-VN')+' điểm (5 phút / điểm, khoảng '+Math.floor(x.pts*x.stepS/86400)+' ngày) · '+x.ev+' lần chỉnh tay'}).catch(()=>{$('aiInfo').textContent='Dữ liệu cho AI tự học: chỉ xem được khi ở trong WiFi nhà'})},
+  j('/api/ai/info').then(x=>{$('aiInfo').textContent='Dữ liệu cho AI tự học: '+x.pts.toLocaleString('vi-VN')+' điểm (5 phút / điểm, khoảng '+Math.floor(x.pts*x.stepS/86400)+' ngày) · '+x.ev+' lần chỉnh tay'+(x.ref!=null?' · '+x.ref+' điểm CGDK2':'')}).catch(()=>{$('aiInfo').textContent='Dữ liệu cho AI tự học: chỉ xem được khi ở trong WiFi nhà'})},
  sFilter:()=>{const L=[[200,'200 giờ'],[300,'300 giờ'],[500,'500 giờ'],[0,'Không nhắc']];if(M&&!L.find(x=>x[0]==M.filterH))L.unshift([M.filterH,M.filterH+' giờ']);pills($('fH'),L,M?M.filterH:300)},};
 // ---- Lưu từng pop-up ----
 async function saveMeter(o,s){const m=s.querySelector('.msg');m.textContent='Đang lưu…';
