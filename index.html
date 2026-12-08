@@ -512,11 +512,11 @@ input[type=text]{width:100%}
  <div class="sheet" id="sCool" role="dialog" aria-modal="true" aria-labelledby="hCool"><div class="grip"></div><div class="sh"><h2 id="hCool">Giữ mát</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
   <div class="fld"><label>Nhiệt độ mong muốn</label><div class="stp"><button class="sq sm" type="button" id="cT-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="cT">--</b><button class="sq sm" type="button" id="cT+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
   <div class="sep"></div>
-  <div class="lab">Quạt thường dùng</div><div class="pills" id="cFan"></div>
+  <div class="lab">Gió máy lạnh bình thường</div><div class="pills" id="cFan"></div>
   <div class="sep"></div>
-  <div class="fld"><label>Quạt Vừa khi phòng nóng hơn<span class="d">So với nhiệt độ mong muốn</span></label><div class="stp"><button class="sq sm" type="button" id="b1-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="b1">--</b><button class="sq sm" type="button" id="b1+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
-  <div class="fld"><label>Quạt Cao, hạ 1°C khi nóng hơn<span class="d">Tối đa 30 phút rồi về lại</span></label><div class="stp"><button class="sq sm" type="button" id="b2-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="b2">--</b><button class="sq sm" type="button" id="b2+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
-  <p class="note plain"><svg class="i"><use href="#i-info"/></svg><span>Trong giờ ngủ máy luôn chạy quạt êm.</span></p>
+  <div class="fld"><label>Phòng nóng hơn mức mong muốn<span class="d">thì máy lạnh thổi gió Vừa</span></label><div class="stp"><button class="sq sm" type="button" id="b1-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="b1">--</b><button class="sq sm" type="button" id="b1+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
+  <div class="fld"><label>Nóng hơn nữa<span class="d">thì gió Cao và hạ 1°C (tối đa 30 phút)</span></label><div class="stp"><button class="sq sm" type="button" id="b2-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="b2">--</b><button class="sq sm" type="button" id="b2+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
+  <p class="note plain"><svg class="i"><use href="#i-info"/></svg><span>Lúc ngủ máy luôn thổi gió êm.</span></p>
   <p class="msg"></p><div class="ft"><button class="btn" type="button" data-close>Hủy</button><button class="btn pri" type="button" data-save>Lưu</button></div></div>
 
  <div class="sheet" id="sDry" role="dialog" aria-modal="true" aria-labelledby="hDry"><div class="grip"></div><div class="sh"><h2 id="hDry">Hút ẩm thông minh</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
@@ -540,13 +540,13 @@ input[type=text]{width:100%}
   <p class="msg"></p><div class="ft"><button class="btn" type="button" data-close>Hủy</button><button class="btn pri" type="button" data-save>Lưu</button></div></div>
 
  <div class="sheet" id="sFanAuto" role="dialog" aria-modal="true" aria-labelledby="hFanAuto"><div class="grip"></div><div class="sh"><h2 id="hFanAuto">Quạt tự điều khiển</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
-  <div class="fld"><label for="faOn">Bật quạt tự động<span class="d">Chạy theo máy lạnh</span></label><label class="sw"><input type="checkbox" id="faOn"><span></span></label></div>
+  <div class="fld"><label for="faOn">Quạt tự bật / tắt<span class="d">Máy lạnh bật thì quạt bật theo</span></label><label class="sw"><input type="checkbox" id="faOn"><span></span></label></div>
   <div class="sep"></div>
-  <div class="fld"><label>Máy lạnh tắt: bật quạt khi cảm giác từ</label><div class="stp"><button class="sq sm" type="button" id="faT1-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="faT1">--</b><button class="sq sm" type="button" id="faT1+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
-  <div class="fld"><label>Tắt quạt khi cảm giác dưới</label><div class="stp"><button class="sq sm" type="button" id="faT0-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="faT0">--</b><button class="sq sm" type="button" id="faT0+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
+  <div class="fld"><label>Máy lạnh đang tắt mà phòng nóng từ<span class="d">thì bật quạt (nóng tính cả độ ẩm)</span></label><div class="stp"><button class="sq sm" type="button" id="faT1-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="faT1">--</b><button class="sq sm" type="button" id="faT1+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
+  <div class="fld"><label>Phòng mát lại dưới<span class="d">thì tắt quạt</span></label><div class="stp"><button class="sq sm" type="button" id="faT0-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="faT0">--</b><button class="sq sm" type="button" id="faT0+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
   <div class="sep"></div>
-  <div class="fld"><label>Mức gió trong giờ ngủ<span class="d" id="faLvD">Kèm gió liên tục (cần bật Chế độ ngủ)</span></label><div class="stp"><button class="sq sm" type="button" id="faLv-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="faLv">--</b><button class="sq sm" type="button" id="faLv+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
-  <p class="note plain"><svg class="i"><use href="#i-info"/></svg><span>Bấm quạt bằng tay thì tạm dừng tự động.</span></p>
+  <div class="fld"><label>Mức gió lúc ngủ<span class="d" id="faLvD">Kèm gió liên tục (cần bật Chế độ ngủ)</span></label><div class="stp"><button class="sq sm" type="button" id="faLv-" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="faLv">--</b><button class="sq sm" type="button" id="faLv+" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
+  <p class="note plain"><svg class="i"><use href="#i-info"/></svg><span>Bạn bấm quạt (app hoặc remote) thì quạt tạm ngưng tự bật / tắt một lúc.</span></p>
   <p class="msg"></p><div class="ft"><button class="btn" type="button" data-close>Hủy</button><button class="btn pri" type="button" data-save>Lưu</button></div></div>
 
  <div class="sheet" id="sMold" role="dialog" aria-modal="true" aria-labelledby="hMold"><div class="grip"></div><div class="sh"><h2 id="hMold">Làm khô dàn lạnh sau khi tắt</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
@@ -965,7 +965,7 @@ const OPEN={
   pills($('aAfter'),[[10,'10 phút'],[20,'20 phút'],[30,'30 phút'],[45,'45 phút'],[60,'1 giờ']].concat([10,20,30,45,60].includes(+C.awayAfter)?[]:[[C.awayAfter,C.awayAfter+' phút']]),C.awayAfter||20);
   $('aRadBox').hidden=C.radGate==null;if(C.radGate!=null)pills($('aRad'),[[4,'3,75 m'],[5,'4,5 m'],[6,'5,25 m'],[8,'Tối đa 6,75 m']].concat([4,5,6,8].includes(+C.radGate)?[]:[[C.radGate,f1(C.radGate*0.75+0.75)+' m']]),C.radGate);   // (5.4)
   },
- sFanAuto:()=>{const P=FANI?'f2':'fan';$('hFanAuto').textContent='Tự điều khiển · '+FNAME[FANI];$('faLvD').textContent=FANI?'Cần bật Chế độ ngủ':'Kèm gió liên tục (cần bật Chế độ ngủ)';
+ sFanAuto:()=>{const P=FANI?'f2':'fan';$('hFanAuto').textContent='Tự điều khiển · '+FNAME[FANI];$('faLvD').textContent='Theo giờ ngủ ở tab Hẹn giờ';
   $('faOn').checked=!!C[P+'Auto'];stepper('faT1',C[P+'OnT']||29,24,35,1,deg);stepper('faT0',C[P+'OffT']||28,20,34,1,deg);
   stepper('faLv',C[P+'SleepLv']||4,1,(FDV()&&FDV().lv)||12,1,v=>'Mức '+v)},
  sMold:()=>{$('mOn').checked=!!C.moldOn;const L=[5,10,15,20,30].map(m=>[m,m+' phút']);if(!L.find(x=>x[0]==C.moldMin))L.push([C.moldMin,C.moldMin+' phút']);pills($('mMin'),L,C.moldMin)},
@@ -1003,7 +1003,7 @@ const SAVE={
   const d=DRY.find(x=>x[0]==v);save({dryByDew:true,dewOn:d[3],dewOff:d[4],dryFan:fan},s)},
  sAway:s=>save({...($('aOn').checked?{}:{away:false}),
   autoAway:$('aOn').checked,phones:$('aPh').value.trim(),awayAfter:+$('aAfter').dataset.v,...(C.radGate!=null&&$('aRad').dataset.v?{radGate:+$('aRad').dataset.v}:{})},s),
- sFanAuto:s=>{const t1=+$('faT1').dataset.v,t0=+$('faT0').dataset.v;if(t0>=t1){s.querySelector('.msg').textContent='Nhiệt độ tắt quạt phải thấp hơn nhiệt độ bật quạt';return}
+ sFanAuto:s=>{const t1=+$('faT1').dataset.v,t0=+$('faT0').dataset.v;if(t0>=t1){s.querySelector('.msg').textContent='Mức tắt quạt phải thấp hơn mức bật quạt';return}
   const P=FANI?'f2':'fan';save({[P+'Auto']:$('faOn').checked,[P+'OnT']:t1,[P+'OffT']:t0,[P+'SleepLv']:+$('faLv').dataset.v},s)},
  sMold:s=>save({moldOn:$('mOn').checked,moldMin:+$('mMin').dataset.v},s),
  sPause:s=>save({pauseMin:+$('pMin').dataset.v,gapMin:+$('pGap').dataset.v},s),
@@ -1115,7 +1115,7 @@ function fill(){if(C.autoOn==null)return;
  $('icFanAuto').closest('.row').hidden=C.f2Auto==null;   // (4.4) chỉ còn quạt AND-DECO (khóa f2...)
  {const P='f2';
  $('vFanAuto').textContent=C[P+'Auto']?'Bật':'Tắt';$('icFanAuto').className='ic'+(C[P+'Auto']?'':' off');
- $('dFanAuto').textContent=FNAME[1]+' · Chạy cùng máy lạnh · máy lạnh tắt thì bật quạt khi cảm giác từ '+C[P+'OnT']+'°C · giờ ngủ mức '+C[P+'SleepLv']}
+ $('dFanAuto').textContent='Bật theo máy lạnh · máy lạnh tắt thì bật khi phòng nóng từ '+C[P+'OnT']+'°C'}
  $('vMold').textContent=C.moldOn?C.moldMin+' phút':'Tắt';$('icMold').className='ic'+(C.moldOn?'':' off');
  $('vPause').textContent=C.pauseMin?(C.pauseMin>=60&&C.pauseMin%60==0?C.pauseMin/60+' giờ':C.pauseMin+' phút'):'Không';
  $('vTg').textContent=!C.tgOn?'Chưa cài':TGM[+C.tgMode][1];$('vTg').parentNode.className='v'+(C.tgOn?'':' mut');$('icTg').className='ic'+(C.tgOn&&+C.tgMode?'':' off');
