@@ -1186,9 +1186,11 @@ function tech(){const s=SY;if(!s){$('techKv').innerHTML='<p class="d">Không đ�
   ['Nhiệt kế '+(s.sensor||'CGDK2'),s.blePackets+(s.sensor=='SHT40'?' lần đọc':' gói')+' · '+(s.bleAgo<0?'chưa có':s.bleAgo+' giây trước')],
   ['Máy chủ MQTT',s.mqttHost||'--'],['MQTT',(s.mqttOk?'đã kết nối':'chưa kết nối')+' · '+s.mqttConnects+' lần kết nối · lệnh '+s.mqttReqOk+' hợp lệ / '+s.mqttReqBad+' bị từ chối'],
   ['Telegram',!s.tgOn?'chưa cài':'đã gửi '+s.tgSent+' · lỗi '+s.tgFail+(s.tgQueue?' · chờ '+s.tgQueue:'')+(s.tgErr?' · '+s.tgErr:'')],
+  ...(s.fanPct!==undefined?[['Quạt tản nhiệt',(s.fanPct?'đang chạy '+s.fanPct+'%':'tắt')+' · đã chạy '+s.fanRunMin+' phút']]:[]),   // (5.23)
   ['Chip',s.chip+' · '+s.cpuMHz+' MHz'],['Bản firmware',(s.fw?s.fw+' · ':'')+s.build]];
  if(c)r.push(['Sự cố: tác vụ',c.task||'--'],['Sự cố: PC',c.pc||'--']);
- $('techKv').innerHTML=r.map(x=>row(x[0],x[1])).join('')}
+ $('techKv').innerHTML=r.map(x=>row(x[0],x[1])).join('')+(s.fanPct!==undefined?'<div class="ft" style="justify-content:flex-start"><button class="btn ghost" type="button" id="fanTest">Thử quạt 10 giây</button></div>':'');
+ if($('fanTest'))$('fanTest').onclick=async()=>{const r=await post('/api/settings',{fanTest:true});toast(r.ok?'Quạt chạy 100% trong 10 giây':await r.text(),3000);setTimeout(()=>sys().then(tech),1500)}}   // (5.23)
 // ---- Tab ----
 const TABS=['ac','fan','tmr','away','mon','set'],OLD_TAB={ctl:'ac',auto:'ac',his:'mon',use:'mon'};   // (3.1) 4 tab; địa chỉ cũ vẫn mở đúng tab mới
 function tab(p){p=OLD_TAB[p]||p;if(!TABS.includes(p))p='ac';if(!(cur&&cur.id=='sSetup'))closeSheet(true);document.querySelectorAll('.pg').forEach(e=>e.classList.toggle('on',e.id=='p-'+p));
