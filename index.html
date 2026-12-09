@@ -384,7 +384,7 @@ input[type=text]{width:100%}
    <div class="row static"><span class="tx"><span class="t">Chống ẩm</span><span class="d" id="awDryD">--</span></span><label class="sw"><input type="checkbox" data-k="awDry" aria-label="Chống ẩm"><span></span></label></div>
    <div class="row static"><span class="tx"><span class="t">Chỉ chạy trong khung giờ</span><span class="d">Khung giờ ở tab Hẹn giờ</span></span><label class="sw"><input type="checkbox" data-k="awSched" aria-label="Chỉ chạy trong khung giờ"><span></span></label></div>
    <div class="row static"><span class="tx"><span class="t">Chống mốc máy lạnh</span><span class="d" id="awMoldD">--</span></span><label class="sw"><input type="checkbox" data-k="awMold" aria-label="Chống mốc máy lạnh"><span></span></label></div>
-   <div class="row static"><span class="tx"><span class="t">Làm mát nhanh</span><span class="d">Quá nóng thì gió mạnh, hạ 1°C</span></span><label class="sw"><input type="checkbox" data-k="awBoost" aria-label="Làm mát nhanh"><span></span></label></div>
+   <div class="row static"><span class="tx"><span class="t">Làm mát nhanh</span><span class="d">Quá nóng thì gió mạnh</span></span><label class="sw"><input type="checkbox" data-k="awBoost" aria-label="Làm mát nhanh"><span></span></label></div>
      </div>
   <div class="awg" id="awAc2">
    <div class="lab">Chế độ</div>
@@ -1070,7 +1070,7 @@ async function st(){let s;try{s=S=await j('/api/status')}catch(e){$('dot').class
  if(R){const e=R.empty,P=R.pir,pm=P&&P.ever?(P.ago>=0&&P.ago<120?' · PIR thấy cử động':' · PIR yên'):'';   // (5.14) gộp radar + PIR
   $('vRad').textContent=!R.ok?'Radar mất tín hiệu':R.p?'Có người'+(R.dd?' · cách '+f1(R.dd/100)+' m':'')+pm:'Phòng trống'+(e>=3600?' '+Math.floor(e/3600)+' giờ '+Math.floor(e%3600/60)+' phút':e>=60?' '+Math.floor(e/60)+' phút':'')+pm}
  const F=s.ref,fOk=F&&F.ago>=0&&F.t!=null;$('vRef').hidden=!fOk;   // (5.14) CGDK2 ở cửa (trạm cảm biến)
- if(fOk)$('vRef').textContent='CGDK2 (cửa): '+f1(F.t)+'° · '+Math.round(F.rh)+'%'+(F.ago>600?' · '+Math.round(F.ago/60)+' phút trước':'');
+ if(fOk)$('vRef').textContent='Gió ra: '+f1(F.t)+'° · '+Math.round(F.rh)+'%'+(F.ago>600?' · '+Math.round(F.ago/60)+' phút trước':s.t!=null?' · chênh '+f1(s.t-F.t)+'°'+(F.vLvl>=0?' · quạt '+['Vừa','Vừa cao','Cao'][F.vLvl]:''):'');   // (5.24) CGDK2 ở họng gió
  const on=s.acOn,m=s.acMode,noT=!on||m=='fan';
  $('acSt').innerHTML=ico(on?MICON[m]||'snow':'power')+'<span>'+(on?(MODE_ST[m]||m||'Đang chạy'):'Đang tắt')+'</span>';
  $('pwr').classList.toggle('on',!!on);$('pwr').setAttribute('aria-label',on?'Tắt máy lạnh':'Bật máy lạnh');
