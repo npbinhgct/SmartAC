@@ -1197,16 +1197,22 @@ function tab(p){p=OLD_TAB[p]||p;if(!TABS.includes(p))p='ac';if(!(cur&&cur.id=='s
  if(p=='set'){sys();meter()}if(p=='mon'){draw();meter();logMini();sys()}if(p!='fan')load().catch(()=>{})}
 onhashchange=()=>tab(location.hash.slice(1));onresize=()=>{if($('p-mon').classList.contains('on'))draw()};
 // Mở trong app SmartAC (?app=1): bấm tên phòng = quay về danh sách
+let lastAct=Date.now();   // (5.21) lần cuối người dùng chạm / gõ
+const mqActive=()=>!document.hidden&&!lanOk&&Date.now()-lastAct<600000;
+function mqWake(){lastAct=Date.now();if(MQ&&!lanOk)mqReq('watch','')}
 const APP=/[?&]app=1/.test(location.search)&&window.SmartAC;
 if(APP)$('appBack').hidden=false;
 $('roomBtn').onclick=()=>{if(APP)SmartAC.postMessage('back')};
 function boot(){booted=true;load().catch(()=>{}).then(st).then(sys).then(hist).then(()=>{if($('p-mon').classList.contains('on')){meter();logMini()}})}
 tab(location.hash.slice(1));
 if(MQ){const sc=document.createElement('script');sc.src='mqtt.min.js';sc.onload=mqConnect;sc.onerror=()=>toast('Không tải được thư viện MQTT',6000);document.head.appendChild(sc);
- setInterval(()=>{if(!document.hidden)mqReq('watch','')},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mqReq('watch','')})}
+ // (5.21) tiết kiệm lưu lượng MQTT: ở nhà (qua WiFi) hoặc để màn hình mở mà không chạm 10 phút thì không báo "đang xem",
+ // ESP32 về nhịp gửi 5 phút. Chạm lại là báo ngay.
+ setInterval(()=>{if(mqActive())mqReq('watch','')},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mqWake()});
+ ['pointerdown','keydown'].forEach(e=>document.addEventListener(e,()=>{const idle=!mqActive();lastAct=Date.now();if(idle)mqWake()},{passive:true}))}
 else boot();
 setInterval(()=>{if(!busy&&!document.hidden)st()},5000);
-setInterval(()=>{if(!document.hidden)hist()},300000);
+setInterval(()=>{if(!document.hidden&&(!MQ||lanOk||mqActive()))hist()},300000);
 setInterval(()=>{if(!document.hidden&&location.hash=='#set')sys()},15000);
 // App Android cũ: vào lại app hoặc mỗi 30 giây thì dò lại WiFi nhà (về tới nhà là tự chuyển)
 if(MQ&&LAN){if(lanIp)lanProbe().then(()=>{if(lanOk&&!booted){booted=true;boot()}});
