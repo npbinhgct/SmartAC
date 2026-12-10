@@ -718,7 +718,7 @@ async function mqReady(){if(mqc&&mqc.connected&&Date.now()-mqRx<40000)return tru
  if(Date.now()-mqRetry>12000){mqRetry=Date.now();mqConnect()}   // nhiều lệnh cùng lúc: chỉ kết nối lại 1 lần
  for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,250));if(mqc&&mqc.connected){toast('Đã kết nối lại');return true}}
  return false}
-async function mqReq(op,body){const c=cfgGet();if(!await mqReady())return new Res(503,'Chưa kết nối được máy chủ MQTT');
+async function mqReq(op,body){const c=cfgGet();if(!await mqReady()){lanProbe();return new Res(503,'Chưa kết nối được máy chủ MQTT')}   // (10/12) máy chủ không được: dò lại WiFi nhà ngay
  const id=hex(crypto.getRandomValues(new Uint8Array(8))),ts=Math.floor(Date.now()/1000),sig=await sign(c.key,id+'\n'+ts+'\n'+op+'\n'+body);
  return new Promise(res=>{pend[id]=res;mqc.publish('smartair/phone/req',JSON.stringify({id,ts,op,body,sig}));
   setTimeout(()=>{if(pend[id]){delete pend[id];res(new Res(504,'ESP32 không trả lời (mất mạng, hoặc khóa ghép sai)'))}},10000)})}
@@ -729,7 +729,7 @@ try{lanIp=localStorage.getItem('lanIp')||''}catch(e){}
 window.lanCb=(id,code,b)=>{const r=lanPend[id];if(r){delete lanPend[id];r(new Res(code,b))}};
 function lanReq(method,path,body,ms){return new Promise(res=>{const id=++lanSeq;lanPend[id]=res;LAN.req(id,method,'http://'+lanIp+path,body||'',ms||5000)})}
 async function lanProbe(){if(!LAN||!lanIp||lanBusy)return;lanBusy=true;
- const r=await lanReq('GET','/api/status','',1500);lanBusy=false;
+ const r=await lanReq('GET','/api/status','',4000);lanBusy=false;   // (10/12) đo được ESP32 có lúc trả lời 2,4 giây: chờ 4 giây (trước 1,5)
  if(r.ok!==lanOk){lanOk=r.ok;st()}}
 function lanSeen(ip){if(!LAN||!ip||ip==lanIp)return;lanIp=ip;try{localStorage.setItem('lanIp',ip)}catch(e){}lanProbe()}
 // Trong nhà: chờ tối đa 6 giây (mất WiFi nhà giữa chừng thì báo lỗi ngay, không treo "Đang gửi lệnh…")
