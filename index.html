@@ -735,7 +735,8 @@ function lanSeen(ip){if(!LAN||!ip||ip==lanIp)return;lanIp=ip;try{localStorage.se
 // Trong nhà: chờ tối đa 6 giây (mất WiFi nhà giữa chừng thì báo lỗi ngay, không treo "Đang gửi lệnh…")
 function lanFetch(url,o){const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);return fetch(url,Object.assign({signal:c.signal},o||{})).finally(()=>clearTimeout(t))}
 async function api(method,url,body){if(!MQ)return lanFetch(url,method=='GET'?undefined:{method,body});
- if(lanOk){const r=await lanReq(method,url,body);if(r.status>0)return r;lanOk=false}   // mất WiFi nhà: chuyển sang MQTT
+ if(lanOk){let r=await lanReq(method,url,body);if(r.status<=0){await new Promise(z=>setTimeout(z,400));r=await lanReq(method,url,body)}   // (10/12) hụt 1 lần (điện thoại vừa mở màn hình, ESP32 đang bận phát IR): thử lại ngay
+  if(r.status>0)return r;lanOk=false;setTimeout(lanProbe,1500)}   // mất WiFi nhà: chuyển sang MQTT, 1,5 giây sau dò lại WiFi nhà
  if(url=='/api/status'&&mqStat)return new Res(200,mqStat);   // trạng thái do ESP32 tự gửi, không tốn lượt hỏi
  const op=OPS[method+' '+url];if(!op)return new Res(400,'Việc này chỉ làm được khi ở nhà');
  return mqReq(op,body||'')}
@@ -1058,7 +1059,7 @@ $('awDet').onclick=e=>{if(!e.target.closest('.sw'))openSheet('sAway')};
 // ---- Trạng thái (mỗi 5 giây) ----
 function rhTag(h){return h==null||isNaN(h)?['--','']:h<40?['Khô','blue']:h<=60?['Dễ chịu','']:h<=70?['Hơi ẩm','org']:['Rất ẩm','org']}
 async function st(){let s;try{s=S=await j('/api/status')}catch(e){$('dot').className='dot off';
- $('connTx').textContent=!MQ?'Mất kết nối ESP32':!mqc||!mqc.connected?'Đang kết nối máy chủ…':mqOn===false?'ESP32 ngoại tuyến':'Đang chờ ESP32…';return}
+ $('connTx').textContent=!MQ?'Mất kết nối ESP32':!mqc||!mqc.connected?(LAN&&lanIp?'Không vào được ESP32 · đang thử lại…':'Đang kết nối máy chủ…'):mqOn===false?'ESP32 ngoại tuyến':'Đang chờ ESP32…';return}
  const off=MQ&&!lanOk&&(!mqc||!mqc.connected||mqOn===false);
  const where=!MQ?'Trong mạng nhà':lanOk?'Trong nhà · WiFi':off?'ESP32 ngoại tuyến · số liệu lúc':'Qua Internet';
  $('dot').className='dot'+(off?' off':'');$('connTx').textContent=s.time&&s.time!='--:--'?where+(off?' ':' · ')+s.time:where;
@@ -1218,5 +1219,5 @@ setInterval(()=>{if(!document.hidden&&(!MQ||lanOk||mqActive()))hist()},300000);
 setInterval(()=>{if(!document.hidden&&location.hash=='#set')sys()},15000);
 // App Android cũ: vào lại app hoặc mỗi 30 giây thì dò lại WiFi nhà (về tới nhà là tự chuyển)
 if(MQ&&LAN){if(lanIp)lanProbe().then(()=>{if(lanOk&&!booted){booted=true;boot()}});
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)lanProbe()});setInterval(()=>{if(!lanOk)lanProbe()},30000)}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)lanProbe()});setInterval(()=>{if(!lanOk)lanProbe()},5000)}   // (10/12) dò lại WiFi nhà 5 giây / lần (trước 30 giây)
 </script></body></html>
