@@ -824,7 +824,7 @@ function fanDraw(s){if(s.tram!=null){const T=s.trams,w=v=>v>0?'liên lạc':v==0
  $('fTont').innerHTML=ft('Hẹn bật',f.ton,f.tonS);$('fTon').classList.toggle('on',!!f.ton);
  $('fTofft').innerHTML=ft('Hẹn tắt',f.toff,f.toffS);$('fToff').classList.toggle('on',!!f.toff);
  $('fTon').disabled=!has('ton')||on;$('fToff').disabled=!has(iris?'toff':'timer')||!on;
- $('fWhy').textContent=(f.auto?'Tự điều khiển: '+(f.why||'--'):'Quạt tự điều khiển đang tắt (bật ở mục Tự điều khiển bên dưới).')+(f.pw!=null?' · Ổ cắm: '+f1(f.pw)+' W':'');   // (5.27)
+ $('fWhy').textContent=(f.auto?'Tự điều khiển: '+(f.why||'--'):'Quạt tự điều khiển đang tắt (bật ở mục Tự điều khiển bên dưới).')+(f.pwSw===0?' · Ổ cắm: TẮT':f.pw!=null?' · Ổ cắm: '+f1(f.pw)+' W':'');   // (5.27) (5.29)
  $('fFix').textContent='App báo sai quạt đang chạy hay tắt? Bấm để sửa (không gửi lệnh tới quạt)'}
 // (1.6) Mức gió: số trên app đổi ngay; các lần bấm liền nhau (trong 0,6 giây) gom thành 1 lệnh "tăng / giảm n nấc"
 let fD=0,fDt=0,fTgt=null,fTgtTo=0;
