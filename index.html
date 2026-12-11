@@ -1066,7 +1066,7 @@ async function st(){let s;try{s=S=await j(window.AndroidLan&&!document.hidden&&(
  const tg=rhTag(s.rh);$('vHtag').textContent=tg[0];$('vHtag').className='tag'+(tg[1]?' '+tg[1]:'');
  $('vMore').textContent='Cảm giác '+f1(s.feels)+'° · điểm sương '+f1(s.dew)+'°';
  const R=s.radar;$('vRad').hidden=!R;   // (5.1) radar LD2410C
- if(R){const e=R.empty,P=R.pir,pm=P&&P.ever?(P.ago>=0&&P.ago<120?' · PIR thấy cử động':' · PIR yên'):'';   // (5.14) gộp radar + PIR
+ if(R){const e=R.empty,P=R.pir,pm=P&&P.ever?(P.ago>=0&&P.ago<10?' · PIR thấy cử động':' · PIR yên'):'';   // (5.14) gộp radar + PIR; (5.36) hiện 10 giây (trước 2 phút)
   $('vRad').textContent=!R.ok?'Radar mất tín hiệu':R.p?'Có người'+(R.dd?' · cách '+f1(R.dd/100)+' m':'')+pm:'Phòng trống'+(e>=3600?' '+Math.floor(e/3600)+' giờ '+Math.floor(e%3600/60)+' phút':e>=60?' '+Math.floor(e/60)+' phút':'')+pm}
  const F=s.ref,fOk=F&&F.ago>=0&&F.t!=null;$('vRef').hidden=!fOk;   // (5.14) CGDK2 ở cửa (trạm cảm biến)
  if(fOk)$('vRef').textContent='Gió ra: '+f1(F.t)+'° · '+Math.round(F.rh)+'%'+(F.ago>600?' · '+Math.round(F.ago/60)+' phút trước':s.t!=null?' · chênh '+f1(s.t-F.t)+'°'+(F.vLvl>=0?' · quạt '+['Vừa','Vừa cao','Cao'][F.vLvl]:''):'');   // (5.24) CGDK2 ở họng gió
