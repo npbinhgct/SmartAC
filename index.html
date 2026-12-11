@@ -382,6 +382,7 @@ input[type=text]{width:100%}
    <div class="row static"><span class="tx"><span class="t">Giữ mát tiết kiệm</span><span class="d">Làm lạnh ở mức bên dưới</span></span><label class="sw"><input type="checkbox" data-k="awCool" aria-label="Giữ mát tiết kiệm"><span></span></label></div>
    <div class="row static" id="awTempR"><span class="tx"><span class="t">Nhiệt độ tiết kiệm</span></span><span class="stp"><button class="sq sm" type="button" data-k="awayTemp" data-d="-1" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="awTemp">--</b><button class="sq sm" type="button" data-k="awayTemp" data-d="1" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></span></div>
    <div class="row static"><span class="tx"><span class="t">Chống ẩm</span><span class="d" id="awDryD">--</span></span><label class="sw"><input type="checkbox" data-k="awDry" aria-label="Chống ẩm"><span></span></label></div>
+   <div class="seg" role="radiogroup" aria-label="Hút ẩm khi độ ẩm từ" id="awDryOnSeg" data-k="awayDryOn" style="margin:2px 0 10px"><button type="button" role="radio" data-v="60">60%</button><button type="button" role="radio" data-v="65">65%</button><button type="button" role="radio" data-v="70">70%</button><button type="button" role="radio" data-v="75">75%</button><button type="button" role="radio" data-v="80">80%</button></div>
    <div class="row static"><span class="tx"><span class="t">Chỉ chạy trong khung giờ</span><span class="d">Khung giờ ở tab Hẹn giờ</span></span><label class="sw"><input type="checkbox" data-k="awSched" aria-label="Chỉ chạy trong khung giờ"><span></span></label></div>
    <div class="row static"><span class="tx"><span class="t">Chống mốc máy lạnh</span><span class="d" id="awMoldD">--</span></span><label class="sw"><input type="checkbox" data-k="awMold" aria-label="Chống mốc máy lạnh"><span></span></label></div>
    <div class="row static"><span class="tx"><span class="t">Làm mát nhanh</span><span class="d">Quá nóng thì gió mạnh</span></span><label class="sw"><input type="checkbox" data-k="awBoost" aria-label="Làm mát nhanh"><span></span></label></div>
@@ -1029,7 +1030,7 @@ function awDraw(){if(C.awAc==null)return;const p=$('p-away');
  const a=+C.awAc,m=AW_MODE[+C.awMode]||'dry';
  [0,1,2].forEach(i=>$('awAc'+i).hidden=a!=i);
  $('awTempR').hidden=!+C.awCool;$('awTemp').textContent=C.awayTemp+'°C';
- $('awDryD').textContent='Phòng ẩm thì hút ẩm';
+ $('awDryD').textContent=+C.awDry?'Ẩm từ '+C.awayDryOn+'% thì hút, còn '+(C.awayDryOn-10)+'% thì dừng':'Phòng ẩm thì hút ẩm';$('awDryOnSeg').hidden=!+C.awDry;   // (5.38)
  $('awMoldD').textContent='Thổi gió '+C.moldMin+' phút trước khi tắt';
  $('awMTempR').hidden=m=='fan';$('awMTemp').textContent=C.awMTemp+'°C';
  const fl=(S.fans&&S.fans[m])||[];
