@@ -232,6 +232,7 @@ input[type=text]{width:100%}
 /* (4.3) Tab Vắng nhà */
 .master .bi.org{background:var(--org);color:#fff}
 .awg{display:flex;flex-direction:column}
+.awsub{margin-left:12px;padding-left:12px;border-left:2px solid var(--line)}   /* (5.39) mục con: chỉ hiện khi mục cha bật */
 .awg .row{min-height:60px}
 .tin{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--seg);padding:0 10px;font-size:16px;font-weight:600;color:inherit}
 .awt{display:flex;align-items:center;gap:8px;padding:0 0 10px}
@@ -379,14 +380,23 @@ input[type=text]{width:100%}
   <div class="seg" role="radiogroup" aria-label="Máy lạnh khi vắng nhà" id="awAcSeg" data-k="awAc"><button type="button" role="radio" data-v="0">Tắt</button><button type="button" role="radio" data-v="1">Thông minh</button><button type="button" role="radio" data-v="2">Chạy tay</button></div>
   <p class="note plain" id="awAc0" style="margin:0"><svg class="i"><use href="#i-power"/></svg><span>Không ai ở nhà thì tắt máy lạnh</span></p>
   <div class="awg" id="awAc1">
-   <div class="row static"><span class="tx"><span class="t">Giữ mát tiết kiệm</span><span class="d">Làm lạnh ở mức bên dưới</span></span><label class="sw"><input type="checkbox" data-k="awCool" aria-label="Giữ mát tiết kiệm"><span></span></label></div>
-   <div class="row static" id="awTempR"><span class="tx"><span class="t">Nhiệt độ tiết kiệm</span></span><span class="stp"><button class="sq sm" type="button" data-k="awayTemp" data-d="-1" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="awTemp">--</b><button class="sq sm" type="button" data-k="awayTemp" data-d="1" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></span></div>
+   <div class="row static"><span class="tx"><span class="t">Giữ mát tiết kiệm</span><span class="d">Làm lạnh nhẹ cho phòng không quá nóng</span></span><label class="sw"><input type="checkbox" data-k="awCool" aria-label="Giữ mát tiết kiệm"><span></span></label></div>
+   <div class="awsub" id="awCoolG">
+    <div class="row static" id="awTempR"><span class="tx"><span class="t">Nhiệt độ</span></span><span class="stp"><button class="sq sm" type="button" data-k="awayTemp" data-d="-1" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="awTemp">--</b><button class="sq sm" type="button" data-k="awayTemp" data-d="1" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></span></div>
+    <div class="row static"><span class="tx"><span class="t">Làm mát nhanh</span><span class="d">Phòng quá nóng thì gió mạnh</span></span><label class="sw"><input type="checkbox" data-k="awBoost" aria-label="Làm mát nhanh"><span></span></label></div>
+   </div>
    <div class="row static"><span class="tx"><span class="t">Chống ẩm</span><span class="d" id="awDryD">--</span></span><label class="sw"><input type="checkbox" data-k="awDry" aria-label="Chống ẩm"><span></span></label></div>
-   <div class="seg" role="radiogroup" aria-label="Hút ẩm khi độ ẩm từ" id="awDryOnSeg" data-k="awayDryOn" style="margin:2px 0 10px"><button type="button" role="radio" data-v="60">60%</button><button type="button" role="radio" data-v="65">65%</button><button type="button" role="radio" data-v="70">70%</button><button type="button" role="radio" data-v="75">75%</button><button type="button" role="radio" data-v="80">80%</button></div>
-   <div class="row static"><span class="tx"><span class="t">Chỉ chạy trong khung giờ</span><span class="d">Khung giờ ở tab Hẹn giờ</span></span><label class="sw"><input type="checkbox" data-k="awSched" aria-label="Chỉ chạy trong khung giờ"><span></span></label></div>
-   <div class="row static"><span class="tx"><span class="t">Chống mốc máy lạnh</span><span class="d" id="awMoldD">--</span></span><label class="sw"><input type="checkbox" data-k="awMold" aria-label="Chống mốc máy lạnh"><span></span></label></div>
-   <div class="row static"><span class="tx"><span class="t">Làm mát nhanh</span><span class="d">Quá nóng thì gió mạnh</span></span><label class="sw"><input type="checkbox" data-k="awBoost" aria-label="Làm mát nhanh"><span></span></label></div>
-     </div>
+   <div class="awsub" id="awDryG">
+    <div class="lab" style="margin-top:4px">Hút khi ẩm từ</div>
+    <div class="seg" role="radiogroup" aria-label="Hút ẩm khi độ ẩm từ" id="awDryOnSeg" data-k="awayDryOn" style="margin:8px 0 10px"><button type="button" role="radio" data-v="60">60%</button><button type="button" role="radio" data-v="65">65%</button><button type="button" role="radio" data-v="70">70%</button><button type="button" role="radio" data-v="75">75%</button><button type="button" role="radio" data-v="80">80%</button></div>
+   </div>
+   <div id="awRunG">
+    <div class="lab" style="margin-top:12px">Khi máy lạnh chạy</div>
+    <div class="row static"><span class="tx"><span class="t">Chỉ chạy trong khung giờ</span><span class="d" id="awSchedD">Khung giờ ở tab Hẹn giờ</span></span><label class="sw"><input type="checkbox" data-k="awSched" aria-label="Chỉ chạy trong khung giờ"><span></span></label></div>
+    <div class="row static"><span class="tx"><span class="t">Chống mốc máy lạnh</span><span class="d" id="awMoldD">--</span></span><label class="sw"><input type="checkbox" data-k="awMold" aria-label="Chống mốc máy lạnh"><span></span></label></div>
+   </div>
+   <p class="note plain" id="awNone" style="margin:8px 0 0"><svg class="i"><use href="#i-power"/></svg><span>Máy lạnh tắt suốt lúc vắng nhà</span></p>
+  </div>
   <div class="awg" id="awAc2">
    <div class="lab">Chế độ</div>
    <div class="seg" role="radiogroup" aria-label="Chế độ" id="awModeSeg" data-k="awMode" style="margin:8px 0 6px"><button type="button" role="radio" data-v="0">Làm lạnh</button><button type="button" role="radio" data-v="1">Hút ẩm</button><button type="button" role="radio" data-v="2">Chỉ thổi gió</button></div>
@@ -406,6 +416,10 @@ input[type=text]{width:100%}
   <div class="awg" id="awFan1">
    <div class="row static"><span class="tx"><span class="t">Theo máy lạnh</span><span class="d">Máy lạnh bật thì quạt bật</span></span><label class="sw"><input type="checkbox" data-k="f2AwWithAc" aria-label="Theo máy lạnh"><span></span></label></div>
    <div class="row static"><span class="tx"><span class="t">Làm mát khi nóng</span><span class="d" id="awHeatD">--</span></span><label class="sw"><input type="checkbox" data-k="f2AwHeat" aria-label="Làm mát khi nóng"><span></span></label></div>
+   <div class="awsub" id="awHeatG">
+    <div class="row static"><span class="tx"><span class="t">Bật khi nóng từ</span><span class="d">Chung với lúc ở nhà</span></span><span class="stp"><button class="sq sm" type="button" data-k="f2OnT" data-d="-1" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="awOnT">--</b><button class="sq sm" type="button" data-k="f2OnT" data-d="1" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></span></div>
+   </div>
+   <p class="note plain" id="awFanNone" style="margin:8px 0 0"><svg class="i"><use href="#i-power"/></svg><span>Quạt tắt suốt lúc vắng nhà</span></p>
   </div>
   <div class="awg" id="awFan2">
    <div class="row static"><span class="tx"><span class="t">Mức gió</span></span><span class="stp"><button class="sq sm" type="button" data-k="f2AwLv" data-d="-1" aria-label="Giảm"><svg class="i"><use href="#i-minus"/></svg></button><b id="awLv">--</b><button class="sq sm" type="button" data-k="f2AwLv" data-d="1" aria-label="Tăng"><svg class="i"><use href="#i-plus"/></svg></button></span></div>
@@ -1013,7 +1027,7 @@ const SAVE={
  sSleep:s=>save({sleepStart:$('ssT').dataset.v,sleepEnd:$('seT').dataset.v},s),
  sTg:s=>save({tgMode:+$('tgOpts').dataset.v},s)};
 // ---- (4.3) Tab Vắng nhà: mọi thay đổi lưu ngay qua /api/settings (trong nhà lẫn qua MQTT) ----
-const AW_LIM={awayTemp:[24,30],awMTemp:[24,30],f2AwLv:[1,12]},AW_MODE=['cool','dry','fan'];
+const AW_LIM={awayTemp:[24,30],awMTemp:[24,30],f2AwLv:[1,12],f2OnT:[24,35]},AW_MODE=['cool','dry','fan'];
 let awTm={};
 function awSet(k,v,later){C[k]=v;awDraw();clearTimeout(awTm[k]);
  if(later)awTm[k]=setTimeout(()=>save({[k]:C[k]}),700);else save({[k]:v})}   // nút −/+: bấm liền nhau thì gửi 1 lần
@@ -1029,9 +1043,11 @@ function awDraw(){if(C.awAc==null)return;const p=$('p-away');
  p.querySelectorAll('input[type=time][data-k]').forEach(e=>{if(document.activeElement!==e)e.value=C[e.dataset.k]||''});
  const a=+C.awAc,m=AW_MODE[+C.awMode]||'dry';
  [0,1,2].forEach(i=>$('awAc'+i).hidden=a!=i);
- $('awTempR').hidden=!+C.awCool;$('awTemp').textContent=C.awayTemp+'°C';
- $('awDryD').textContent=+C.awDry?'Ẩm từ '+C.awayDryOn+'% thì hút, còn '+(C.awayDryOn-10)+'% thì dừng':'Phòng ẩm thì hút ẩm';$('awDryOnSeg').hidden=!+C.awDry;   // (5.38)
- $('awMoldD').textContent='Thổi gió '+C.moldMin+' phút trước khi tắt';
+ $('awCoolG').hidden=!+C.awCool;$('awTemp').textContent=C.awayTemp+'°C';   // (5.39) mục con chỉ hiện khi mục cha bật
+ {const run=+C.awCool||+C.awDry;$('awRunG').hidden=!run;$('awNone').hidden=!!run;
+  $('awSchedD').textContent=C.winStart&&C.winEnd?'Chỉ chạy '+C.winStart+' – '+C.winEnd+' (tab Hẹn giờ)':'Khung giờ ở tab Hẹn giờ'}
+ $('awDryD').textContent=+C.awDry?'Ẩm từ '+C.awayDryOn+'% thì hút, còn '+(C.awayDryOn-10)+'% thì dừng':'Phòng ẩm thì hút ẩm';$('awDryG').hidden=!+C.awDry;   // (5.38) (5.39)
+ $('awMoldD').textContent='Trước khi tắt: thổi gió '+C.moldMin+' phút cho dàn khô';
  $('awMTempR').hidden=m=='fan';$('awMTemp').textContent=C.awMTemp+'°C';
  const fl=(S.fans&&S.fans[m])||[];
  $('awFanC').innerHTML=fl.map(f=>'<button type="button" class="'+(f==C.awFan?'on':'')+'" aria-pressed="'+(f==C.awFan)+'" data-v="'+esc(f)+'">'+esc(FANS[f]||f)+'</button>').join('')||'<span class="d" style="color:var(--mut);font-size:13px">Chưa biết các mức gió của máy</span>';
@@ -1040,7 +1056,8 @@ function awDraw(){if(C.awAc==null)return;const p=$('p-away');
  $('awWinT').hidden=!+C.awWinOn;$('awWinD').textContent=C.awWinStart+' – '+C.awWinEnd+' · ngoài giờ thì tắt';
  const hasF=C.f2AwMd!=null;$('awFanH').hidden=$('awFanG').hidden=!hasF;if(!hasF)return;
  const fm=+C.f2AwMd;[0,1,2].forEach(i=>$('awFan'+i).hidden=fm!=i);
- $('awHeatD').textContent='Máy lạnh tắt mà nóng từ '+C.f2OnT+'°C thì bật quạt';
+ $('awHeatD').textContent='Máy lạnh tắt mà phòng nóng thì bật quạt';$('awHeatG').hidden=!+C.f2AwHeat;$('awOnT').textContent=C.f2OnT+'°C';
+ $('awFanNone').hidden=!!(+C.f2AwWithAc||+C.f2AwHeat);   // (5.39)
  AW_LIM.f2AwLv[1]=(S.fan2Dev&&S.fan2Dev.lv)||12;$('awLv').textContent='Mức '+C.f2AwLv;
  $('awFWinT').hidden=!+C.f2AwWinOn;$('awFWinD').textContent=C.f2AwWinStart+' – '+C.f2AwWinEnd+' · ngoài giờ thì tắt'}
 {const p=$('p-away');
