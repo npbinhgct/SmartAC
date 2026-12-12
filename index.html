@@ -1203,6 +1203,7 @@ function tech(){const s=SY;if(!s){$('techKv').innerHTML='<p class="d">Không đ�
   ['Nhiệt kế '+(s.sensor||'CGDK2'),s.blePackets+(s.sensor=='SHT40'?' lần đọc':' gói')+' · '+(s.bleAgo<0?'chưa có':s.bleAgo+' giây trước')],
   ['Máy chủ MQTT',s.mqttHost||'--'],['MQTT',(s.mqttOk?'đã kết nối':'chưa kết nối')+' · '+s.mqttConnects+' lần kết nối · lệnh '+s.mqttReqOk+' hợp lệ / '+s.mqttReqBad+' bị từ chối'],
   ['Telegram',!s.tgOn?'chưa cài':'đã gửi '+s.tgSent+' · lỗi '+s.tgFail+(s.tgQueue?' · chờ '+s.tgQueue:'')+(s.tgErr?' · '+s.tgErr:'')],
+  ...(s.sbOk!==undefined?[['Sensibo','đọc '+s.sbOk+' · lỗi '+s.sbErr+' · cập nhật theo S3 '+s.sbFix+' lần'+(s.sbFixErr?' (lỗi '+s.sbFixErr+')':'')+' · bắt remote '+s.sbRemote]]:[]),   // (5.44)
   ...(s.fanPct!==undefined?[['Quạt tản nhiệt',(s.fanPct?'đang chạy '+s.fanPct+'%':'tắt')+' · đã chạy '+s.fanRunMin+' phút']]:[]),   // (5.23)
   ['Chip',s.chip+' · '+s.cpuMHz+' MHz'],['Bản firmware',(s.fw?s.fw+' · ':'')+s.build]];
  if(c)r.push(['Sự cố: tác vụ',c.task||'--'],['Sự cố: PC',c.pc||'--']);
