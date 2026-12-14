@@ -151,10 +151,10 @@ nav.tabs a.on{color:var(--acc);font-weight:700}
 .pills button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer}
 .pills button.on{border-color:var(--acc);background:var(--accBg);color:var(--acc)}
 .gt{border-top:1px solid var(--line);padding:8px 0 4px}.gt>b{font-size:14px}
-.gr{display:grid;grid-template-columns:92px 1fr 30px;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:6px}
+.gr{display:grid;grid-template-columns:92px 1fr 58px;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:6px}
 .gr i{font-style:normal;color:var(--tx)}.gr input{width:100%;margin:0;accent-color:var(--acc)}.gr .bar{height:5px;border-radius:3px;background:var(--seg);overflow:hidden;margin-top:2px}
 .gr .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}.gr .bar i.hot{background:var(--org)}
-.gr>b{text-align:right;color:var(--tx);font-size:14px}
+.gr .nb{width:58px;box-sizing:border-box;min-height:36px;padding:4px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--tx);font-size:15px;font-weight:600;text-align:center}
 .fld{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
 .fld label{font-weight:600}
 .fld .d{display:block;font-size:13px;color:var(--mut);font-weight:400}
@@ -1095,19 +1095,23 @@ function manOpen(){const R=(S&&S.radar)||{};const m=thrA(R.manM||R.thrM),s=thrA(
  AMAN={m,s};const G=+(R.gate||C.radGate||8);
  let h='<div class="gt"><b>'+mTx(0)+'–'+mTx(.75)+' m</b><div class="gr" style="grid-template-columns:1fr"><span>Bỏ qua (sát hộp, luôn 100)</span></div></div>';
  for(let g=1;g<=G;g++){h+='<div class="gt"><b>'+mTx(g*.75)+'–'+mTx(g*.75+.75)+' m</b>'+
-  [['M','Cử động',m[g]],['S','Đứng yên',s[g]]].map(([k,t,v])=>'<div class="gr"><span>'+t+' · <i id="gl'+k+g+'">–</i></span><div><input type="range" min="0" max="100" value="'+v+'" id="g'+k+g+'" aria-label="'+t+' '+mTx(g*.75)+' m"><div class="bar"><i id="gb'+k+g+'"></i></div></div><b id="gv'+k+g+'">'+v+'</b></div>').join('')+'</div>'}
+  [['M','Cử động',m[g]],['S','Đứng yên',s[g]]].map(([k,t,v])=>'<div class="gr"><span>'+t+' · <i id="gl'+k+g+'">–</i></span><div><input type="range" min="0" max="100" step="5" value="'+v+'" id="g'+k+g+'" aria-label="'+t+' '+mTx(g*.75)+' m"><div class="bar"><i id="gb'+k+g+'"></i></div></div><input class="nb" type="number" inputmode="numeric" min="0" max="100" step="1" value="'+v+'" id="gv'+k+g+'" aria-label="Ngưỡng '+t+' '+mTx(g*.75)+' m"></div>').join('')+'</div>'}
  $('aGates').innerHTML=h;
- $('aGates').querySelectorAll('input[type=range]').forEach(e=>e.oninput=()=>{$('gv'+e.id.slice(1)).textContent=e.value});
+ $('aGates').querySelectorAll('input[type=range]').forEach(e=>e.oninput=()=>{$('gv'+e.id.slice(1)).value=e.value});
+ $('aGates').querySelectorAll('input.nb').forEach(e=>{const sl=$('g'+e.id.slice(2));   // (5.50) gõ số trực tiếp
+  e.oninput=()=>{if(e.value!==''){const v=Math.max(0,Math.min(100,Math.round(+e.value)));sl.value=v}};
+  e.onchange=()=>{const v=Math.max(0,Math.min(100,Math.round(+e.value||0)));e.value=v;sl.value=v}});
  $('aMan').hidden=false;clearInterval(liveT);liveT=setInterval(liveTick,1500);liveTick()}
 async function liveTick(){if(!cur||cur.id!='sAway'||$('aMan').hidden){clearInterval(liveT);liveT=null;return}
  const tx=$('aLiveTx');
  try{const d=await j('/api/radar/live');
   for(let g=1;g<9;g++)for(const k of['M','S']){const e=$('gb'+k+g);if(!e)continue;const v=(k=='M'?d.m:d.s)[g]|0;
-   e.style.width=Math.min(100,v)+'%';e.classList.toggle('hot',v>=+$('g'+k+g).value);$('gl'+k+g).textContent=v}
+   e.style.width=Math.min(100,v)+'%';e.classList.toggle('hot',v>=+$('gv'+k+g).value);$('gl'+k+g).textContent=v}
   tx.hidden=!!d.eng&&!d.cal;tx.textContent=d.cal?'Radar đang hiệu chỉnh…':'Đang bật chế độ đo chi tiết của radar…'}
  catch(e){tx.hidden=false;tx.textContent='Chỉ xem được khi điện thoại ở trong WiFi nhà'}}
 $('aManOk').onclick=async()=>{if(!AMAN)return;const m=[100],s=[100];
- for(let g=1;g<9;g++){m.push($('gM'+g)?+$('gM'+g).value:AMAN.m[g]);s.push($('gS'+g)?+$('gS'+g).value:AMAN.s[g])}
+ const nv=(k,g,d)=>{const e=$('gv'+k+g);return e?Math.max(0,Math.min(100,Math.round(+e.value||0))):d};
+ for(let g=1;g<9;g++){m.push(nv('M',g,AMAN.m[g]));s.push(nv('S',g,AMAN.s[g]))}
  const r=await post('/api/radar/thr',{sel:2,m,s});toast(await r.text(),3000)};
 $('awDet').onclick=e=>{if(!e.target.closest('.sw'))openSheet('sAway')};
  $('awDet').onkeydown=e=>{if((e.key=='Enter'||e.key==' ')&&e.target==$('awDet')){e.preventDefault();openSheet('sAway')}}}
