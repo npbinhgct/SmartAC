@@ -150,6 +150,11 @@ nav.tabs a.on{color:var(--acc);font-weight:700}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
 .pills button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer}
 .pills button.on{border-color:var(--acc);background:var(--accBg);color:var(--acc)}
+.gt{border-top:1px solid var(--line);padding:8px 0 4px}.gt>b{font-size:14px}
+.gr{display:grid;grid-template-columns:92px 1fr 30px;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-top:6px}
+.gr i{font-style:normal;color:var(--tx)}.gr input{width:100%;margin:0;accent-color:var(--acc)}.gr .bar{height:5px;border-radius:3px;background:var(--seg);overflow:hidden;margin-top:2px}
+.gr .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .4s}.gr .bar i.hot{background:var(--org)}
+.gr>b{text-align:right;color:var(--tx);font-size:14px}
 .fld{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
 .fld label{font-weight:600}
 .fld .d{display:block;font-size:13px;color:var(--mut);font-weight:400}
@@ -549,8 +554,15 @@ input[type=text]{width:100%}
   <p class="note" id="aState"></p>
   <div class="lab">Tính là đã ra ngoài sau</div><div class="pills" id="aAfter"></div>
   <div id="aRadBox" hidden><div class="lab">Tầm radar</div><div class="pills" id="aRad"></div>
+   <div class="lab">Độ nhạy radar · áp dụng ngay</div><div class="pills" id="aSel"></div>
+   <div id="aMan" hidden>
+    <p class="note" style="margin-top:10px">Số nhỏ = nhạy hơn. Thanh màu = radar đang thấy; vượt ngưỡng (cam) = có người. Đặt ngưỡng trên mức của quạt, dưới mức của người.</p>
+    <p class="note" id="aLiveTx" style="margin-top:8px" hidden></p>
+    <div id="aGates"></div>
+    <div class="ft" style="justify-content:flex-start"><button class="btn pri" type="button" id="aManOk">Áp dụng tự chỉnh</button></div>
+   </div>
    <p class="note" id="aCalTx" style="margin-top:10px">Radar báo nhầm vì quạt? Bật quạt, máy lạnh như thường, bấm Hiệu chỉnh rồi ra khỏi phòng 3 phút.</p>
-   <div class="ft" style="justify-content:flex-start"><button class="btn" type="button" id="aCal">Hiệu chỉnh radar (3 phút)</button><button class="btn ghost" type="button" id="aCalRst">Độ nhạy mặc định</button></div></div>
+   <div class="ft" style="justify-content:flex-start"><button class="btn" type="button" id="aCal">Hiệu chỉnh radar (3 phút)</button></div></div>
   <p class="msg"></p><div class="ft"><button class="btn" type="button" data-close>Hủy</button><button class="btn pri" type="button" data-save>Lưu</button></div></div>
 
  <div class="sheet" id="sFanAuto" role="dialog" aria-modal="true" aria-labelledby="hFanAuto"><div class="grip"></div><div class="sh"><h2 id="hFanAuto">Quạt tự điều khiển</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
@@ -979,7 +991,7 @@ const OPEN={
  sAway:()=>{$('aOn').checked=!!C.autoAway;$('aState').textContent=presTxt(S.pres);
   pills($('aAfter'),[[10,'10 phút'],[20,'20 phút'],[30,'30 phút'],[45,'45 phút'],[60,'1 giờ']].concat([10,20,30,45,60].includes(+C.awayAfter)?[]:[[C.awayAfter,C.awayAfter+' phút']]),C.awayAfter||20);
   $('aRadBox').hidden=C.radGate==null;if(C.radGate!=null)pills($('aRad'),[[4,'3,75 m'],[5,'4,5 m'],[6,'5,25 m'],[8,'Tối đa 6,75 m']].concat([4,5,6,8].includes(+C.radGate)?[]:[[C.radGate,f1(C.radGate*0.75+0.75)+' m']]),C.radGate);   // (5.4)
-  },
+  if(C.radGate!=null)radSelDraw()},
  sFanAuto:()=>{const P=FANI?'f2':'fan';$('hFanAuto').textContent='Tự điều khiển · '+FNAME[FANI];$('faLvD').textContent='Theo giờ ngủ ở tab Hẹn giờ';
   $('faOn').checked=!!C[P+'Auto'];stepper('faT1',C[P+'OnT']||29,24,35,1,deg);stepper('faT0',C[P+'OffT']||28,20,34,1,deg);
   stepper('faLv',C[P+'SleepLv']||4,1,(FDV()&&FDV().lv)||12,1,v=>'Mức '+v)},
@@ -1069,7 +1081,34 @@ function awDraw(){if(C.awAc==null)return;const p=$('p-away');
  $('qAway').onchange=e=>save(e.target.checked?{autoAway:true}:{autoAway:false,away:false});
  $('cgRst').onclick=async()=>{const r=await post('/api/settings',{cgReset:true});toast(r.ok?'Đã xóa độ lệch đã học, ESP32 học lại từ đầu':await r.text(),4000)};   // (5.7)
 $('aCal').onclick=async()=>{const r=await post('/api/radar/calib',{sec:180});toast(await r.text(),5000)};   // (5.5) chỉ trong WiFi nhà
-$('aCalRst').onclick=async()=>{const r=await post('/api/radar/calib',{reset:true});toast(await r.text(),4000)};
+// (5.49) Độ nhạy radar: đã hiệu chỉnh / mặc định / tự chỉnh (bảng 0-100 mỗi khoảng 0,75 m + năng lượng trực tiếp)
+const thrA=t=>String(t||'').split(',').map(Number);
+const mTx=x=>String(+x.toFixed(2)).replace('.',',');
+let AMAN=null,liveT=null;
+function radSelDraw(){const R=(S&&S.radar)||{};const sel=R.sel!=null?R.sel:(R.calM?1:0);
+ pills($('aSel'),(R.calM?[[1,'Đã hiệu chỉnh']]:[]).concat([[0,'Mặc định'],[2,'Tự chỉnh']]),sel,v=>radPick(+v));
+ $('aMan').hidden=true;if(sel==2)manOpen()}
+async function radPick(v){if(v==2){manOpen();return}
+ $('aMan').hidden=true;const r=await post('/api/radar/thr',{sel:v});toast(await r.text(),3000)}
+function manOpen(){const R=(S&&S.radar)||{};const m=thrA(R.manM||R.thrM),s=thrA(R.manS||R.thrS);
+ if(m.length!=9||s.length!=9){toast('Chưa đọc được ngưỡng radar',3000);return}
+ AMAN={m,s};const G=+(R.gate||C.radGate||8);
+ let h='<div class="gt"><b>'+mTx(0)+'–'+mTx(.75)+' m</b><div class="gr" style="grid-template-columns:1fr"><span>Bỏ qua (sát hộp, luôn 100)</span></div></div>';
+ for(let g=1;g<=G;g++){h+='<div class="gt"><b>'+mTx(g*.75)+'–'+mTx(g*.75+.75)+' m</b>'+
+  [['M','Cử động',m[g]],['S','Đứng yên',s[g]]].map(([k,t,v])=>'<div class="gr"><span>'+t+' · <i id="gl'+k+g+'">–</i></span><div><input type="range" min="0" max="100" value="'+v+'" id="g'+k+g+'" aria-label="'+t+' '+mTx(g*.75)+' m"><div class="bar"><i id="gb'+k+g+'"></i></div></div><b id="gv'+k+g+'">'+v+'</b></div>').join('')+'</div>'}
+ $('aGates').innerHTML=h;
+ $('aGates').querySelectorAll('input[type=range]').forEach(e=>e.oninput=()=>{$('gv'+e.id.slice(1)).textContent=e.value});
+ $('aMan').hidden=false;clearInterval(liveT);liveT=setInterval(liveTick,1500);liveTick()}
+async function liveTick(){if(!cur||cur.id!='sAway'||$('aMan').hidden){clearInterval(liveT);liveT=null;return}
+ const tx=$('aLiveTx');
+ try{const d=await j('/api/radar/live');
+  for(let g=1;g<9;g++)for(const k of['M','S']){const e=$('gb'+k+g);if(!e)continue;const v=(k=='M'?d.m:d.s)[g]|0;
+   e.style.width=Math.min(100,v)+'%';e.classList.toggle('hot',v>=+$('g'+k+g).value);$('gl'+k+g).textContent=v}
+  tx.hidden=!!d.eng&&!d.cal;tx.textContent=d.cal?'Radar đang hiệu chỉnh…':'Đang bật chế độ đo chi tiết của radar…'}
+ catch(e){tx.hidden=false;tx.textContent='Chỉ xem được khi điện thoại ở trong WiFi nhà'}}
+$('aManOk').onclick=async()=>{if(!AMAN)return;const m=[100],s=[100];
+ for(let g=1;g<9;g++){m.push($('gM'+g)?+$('gM'+g).value:AMAN.m[g]);s.push($('gS'+g)?+$('gS'+g).value:AMAN.s[g])}
+ const r=await post('/api/radar/thr',{sel:2,m,s});toast(await r.text(),3000)};
 $('awDet').onclick=e=>{if(!e.target.closest('.sw'))openSheet('sAway')};
  $('awDet').onkeydown=e=>{if((e.key=='Enter'||e.key==' ')&&e.target==$('awDet')){e.preventDefault();openSheet('sAway')}}}
 // ---- Trạng thái (mỗi 5 giây) ----
