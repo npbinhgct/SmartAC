@@ -212,8 +212,8 @@ input[type=text]{width:100%}
 /* Riêng bộ S3 */
 .more{margin:-4px 0 0;font-size:13px;color:var(--mut)}
 .cvw{position:relative}
-#cv{width:100%;height:240px;display:block;touch-action:pan-y}
-#tip{position:absolute;top:-6px;left:0;font-size:12px;font-weight:600;background:var(--tx);color:var(--card);padding:4px 8px;border-radius:8px;white-space:nowrap;display:none;pointer-events:none}
+#cv,#rlCv{width:100%;height:240px;display:block;touch-action:pan-y}
+#tip,#rlTip{position:absolute;top:-6px;left:0;font-size:12px;font-weight:600;background:var(--tx);color:var(--card);padding:4px 8px;border-radius:8px;white-space:nowrap;display:none;pointer-events:none}
 .lgd{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mut)}
 .lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all}
@@ -455,6 +455,13 @@ input[type=text]{width:100%}
   <div class="cvw"><canvas id="cv" aria-label="Biểu đồ nhiệt độ và độ ẩm"></canvas><div id="tip"></div></div>
   <div class="lgd"><span><i style="background:var(--org)"></i>Nhiệt độ</span><span><i style="background:var(--blue)"></i>Độ ẩm</span><span><i style="background:rgba(47,140,240,.25)"></i>Làm lạnh</span><span><i style="background:rgba(31,191,156,.3)"></i>Hút ẩm</span><span><i style="background:rgba(123,135,148,.3)"></i>Thổi gió</span></div>
   <p class="d" style="margin:0;font-size:13px;color:var(--mut)">Chạm biểu đồ để xem từng lúc.</p>
+ </div>
+ <div class="card" id="rlCard">
+  <h2>Radar và PIR</h2>
+  <div class="seg" role="radiogroup" aria-label="Xem trong" id="rlRng"><button type="button" data-h="6" role="radio" aria-checked="false">6 giờ</button><button type="button" data-h="24" class="on" role="radio" aria-checked="true">24 giờ</button><button type="button" data-h="72" role="radio" aria-checked="false">3 ngày</button></div>
+  <div class="cvw"><canvas id="rlCv" aria-label="Biểu đồ cường độ radar và PIR mỗi phút"></canvas><div id="rlTip"></div></div>
+  <div class="lgd"><span><i style="background:var(--blue)"></i>Đứng yên</span><span><i style="background:var(--org)"></i>Cử động</span><span><i style="background:var(--acc)"></i>PIR</span><span><i style="background:rgba(123,135,148,.25)"></i>Vắng nhà</span></div>
+  <p class="d" style="margin:0;font-size:13px;color:var(--mut)">Vạch trên cùng = radar báo có người. Chạm biểu đồ để xem từng phút.</p>
  </div>
  <div class="card" id="cCard" hidden>
   <h2>Tiền điện theo ngày / tháng</h2>
@@ -1216,6 +1223,33 @@ async function hist(){try{H=await j('/api/history')}catch(e){return}if($('p-mon'
 const cvE=$('cv'),mv=e=>{const r=cvE.getBoundingClientRect(),x=(e.touches?e.touches[0]:e).clientX-r.left;draw(x)};
 cvE.onmousemove=mv;cvE.ontouchmove=mv;cvE.ontouchstart=mv;cvE.onmouseleave=()=>draw();
 $('rng').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('rng').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x==b);x.setAttribute('aria-checked',x==b)});hrs=+b.dataset.h;draw()});
+// (5.56) Radar / PIR mỗi phút: cường độ đứng yên / cử động lớn nhất, xung PIR, Vắng nhà
+let RL=null,rlH=24;
+async function rlLoad(){try{RL=await j('/api/radlog?h='+rlH)}catch(e){RL=null}rlDraw()}
+function rlDraw(hx){const cv=$('rlCv'),r=cv.getBoundingClientRect();if(!r.width)return;const dp=devicePixelRatio||1;cv.width=r.width*dp;cv.height=r.height*dp;
+ const g=cv.getContext('2d');g.scale(dp,dp);const W=r.width,Hh=r.height,L=30,R=18,T=14,B=30;g.font='12px system-ui';
+ const now=Date.now()/1000,x0=now-rlH*3600,P=(RL&&RL.pts?RL.pts:[]).filter(p=>p[0]>=x0-60);
+ if(P.length<2){g.fillStyle=css('--mut');g.textAlign='center';g.fillText(RL?'Chưa đủ dữ liệu · mỗi phút ghi 1 điểm':'Không đọc được dữ liệu radar',W/2,Hh/2);$('rlTip').style.display='none';return}
+ const X=ts=>L+(ts-x0)/(rlH*3600)*(W-L-R),Y=v=>T+(100-v)/100*(Hh-T-B),bw=Math.max(1,(W-L-R)/(rlH*60));
+ let a0=null;P.forEach((p,i)=>{const n=P[i+1];if(p[4]&4){if(a0==null)a0=p[0];if(!n||!(n[4]&4)||n[0]-p[0]>180){g.fillStyle='rgba(123,135,148,.18)';g.fillRect(X(a0),T,X(p[0]+60)-X(a0),Hh-T-B);a0=null}}});
+ P.forEach(p=>{
+  if(p[4]&1){g.fillStyle=css('--acc');g.fillRect(X(p[0]),T-8,bw+.5,4)}
+  if(p[4]&8){g.fillStyle=css('--red');g.fillRect(X(p[0]),T-8,bw+.5,4)}});
+ g.strokeStyle=css('--line');g.fillStyle=css('--mut');g.lineWidth=1;g.textAlign='right';
+ for(let k=0;k<=4;k++){const y=T+k*(Hh-T-B)/4;g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.fillText(String(100-k*25),L-5,y+4)}
+ g.textAlign='center';const sp=rlH==6?1:rlH==24?6:12;for(let k=0;k<=rlH;k+=sp){const ts=x0+k*3600;g.fillText(rlH>24?new Date(ts*1000).getDate()+'/'+tsS(ts):tsS(ts),X(ts),Hh-5)}
+ const line=(i,c)=>{g.strokeStyle=c;g.lineWidth=1.6;g.lineJoin='round';g.beginPath();let pv=0;
+  P.forEach(p=>{const x=X(p[0]),y=Y(p[i]);if(pv&&p[0]-pv<=180)g.lineTo(x,y);else g.moveTo(x,y);pv=p[0]});g.stroke()};
+ line(1,css('--blue'));line(2,css('--org'));
+ P.forEach(p=>{if(p[3]){g.fillStyle=p[4]&2?css('--acc'):css('--mut');const x=X(p[0]);g.fillRect(x,Hh-B-(p[4]&2?10:6),Math.max(2,bw),p[4]&2?10:6)}});
+ if(hx!=null){let b=P[0];P.forEach(p=>{if(Math.abs(X(p[0])-hx)<Math.abs(X(b[0])-hx))b=p});const x=X(b[0]);
+  g.strokeStyle=css('--mut');g.setLineDash([3,3]);g.beginPath();g.moveTo(x,T);g.lineTo(x,Hh-B);g.stroke();g.setLineDash([]);
+  const tp=$('rlTip');tp.style.display='block';
+  tp.textContent=tsS(b[0])+' · yên '+b[1]+' · động '+b[2]+(b[3]?' · PIR '+b[3]+(b[4]&2?' (chắc)':''):'')+(b[4]&8?' · radar mất':b[4]&1?' · có người':' · trống')+(b[4]&4?' · vắng':'');
+  tp.style.left=Math.min(Math.max(0,x-tp.offsetWidth/2),W-tp.offsetWidth)+'px'}else $('rlTip').style.display='none'}
+const rlE=$('rlCv'),rlMv=e=>{const r=rlE.getBoundingClientRect(),x=(e.touches?e.touches[0]:e).clientX-r.left;rlDraw(x)};
+rlE.onmousemove=rlMv;rlE.ontouchmove=rlMv;rlE.ontouchstart=rlMv;rlE.onmouseleave=()=>rlDraw();
+$('rlRng').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('rlRng').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x==b);x.setAttribute('aria-checked',x==b)});rlH=+b.dataset.h;rlLoad()});
 // ---- Điều khiển ngoài nhà: khóa ghép + mã QR (chỉ trong WiFi nhà) ----
 function cloudSt(){const s=SY;$('dCloud').textContent=!s?'--':!s.mqttOn?'Chưa bật':s.mqttOk?'Đã kết nối':'Chưa kết nối';$('icCloud').className='ic'+(s&&s.mqttOk?'':' off');
  if(!s){$('cSt').textContent='--';return}
@@ -1259,7 +1293,7 @@ const TABS=['ac','fan','tmr','away','mon','set'],OLD_TAB={ctl:'ac',auto:'ac',his
 function tab(p){p=OLD_TAB[p]||p;if(!TABS.includes(p))p='ac';if(!(cur&&cur.id=='sSetup'))closeSheet(true);document.querySelectorAll('.pg').forEach(e=>e.classList.toggle('on',e.id=='p-'+p));
  document.querySelectorAll('nav.tabs a').forEach(a=>{const o=a.dataset.p==p;a.classList.toggle('on',o);if(o)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  scrollTo(0,0);if(!booted)return;   // (3.2) lúc mở trang: chưa kết nối thì chưa gọi gì, boot() tự tải sau khi kết nối
- if(p=='set'){sys();meter()}if(p=='mon'){draw();meter();logMini();sys()}if(p!='fan')load().catch(()=>{})}
+ if(p=='set'){sys();meter()}if(p=='mon'){draw();meter();logMini();sys();rlLoad()}if(p!='fan')load().catch(()=>{})}
 onhashchange=()=>tab(location.hash.slice(1));onresize=()=>{if($('p-mon').classList.contains('on'))draw()};
 // Mở trong app SmartAC (?app=1): bấm tên phòng = quay về danh sách
 let lastAct=Date.now();   // (5.21) lần cuối người dùng chạm / gõ
@@ -1268,7 +1302,7 @@ function mqWake(){lastAct=Date.now();if(MQ&&!lanOk)mqReq('watch','')}
 const APP=/[?&]app=1/.test(location.search)&&window.SmartAC;
 if(APP)$('appBack').hidden=false;
 $('roomBtn').onclick=()=>{if(APP)SmartAC.postMessage('back')};
-function boot(){booted=true;load().catch(()=>{}).then(st).then(sys).then(hist).then(()=>{if($('p-mon').classList.contains('on')){meter();logMini()}})}
+function boot(){booted=true;load().catch(()=>{}).then(st).then(sys).then(hist).then(()=>{if($('p-mon').classList.contains('on')){meter();logMini();rlLoad()}})}
 tab(location.hash.slice(1));
 if(MQ){const sc=document.createElement('script');sc.src='mqtt.min.js';sc.onload=mqConnect;sc.onerror=()=>toast('Không tải được thư viện MQTT',6000);document.head.appendChild(sc);
  // (5.21) tiết kiệm lưu lượng MQTT: ở nhà (qua WiFi) hoặc để màn hình mở mà không chạm 10 phút thì không báo "đang xem",
