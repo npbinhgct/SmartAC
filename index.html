@@ -1143,7 +1143,7 @@ async function st(){let s;try{s=S=await j(window.AndroidLan&&!document.hidden&&(
    'Máy lạnh báo: '+(K.power?'Bật · '+(KM[K.mode]||'chế độ '+K.mode)+(K.setT!=null&&K.mode!=7?' '+f1(K.setT).replace(',0','')+'°':''):'Tắt')+
    (K.roomT!=null?' · phòng '+f1(K.roomT)+'°':'')+(K.powerW!=null?' · '+K.powerW+' W':'')}
  $('dCn').textContent=!kOk?'Chưa thấy trạm (trạm báo về mỗi 15 giây)':K.ago>60?'Mất liên lạc '+kAgo(K.ago)+' · bản '+K.fw:   // (5.60) Cài đặt: trạng thái trạm CN105
-  'Đang liên lạc qua '+(K.via=='wifi'?'WiFi nhà':'ESP-NOW (sóng '+K.rssi+' dBm)')+' · '+(K.conn?'đọc được máy lạnh':'chưa đọc được máy lạnh')+' · bản '+K.fw+' · '+(K.ago<5?'vừa nhận':K.ago+' giây trước');
+  'Đang liên lạc qua '+(K.via=='wifi'?'WiFi nhà':'ESP-NOW (sóng '+K.rssi+' dBm)')+' · '+(K.conn?'đọc được máy lạnh':'chưa đọc được máy lạnh')+' · bản '+K.fw+(K.chipT!=null?' · chip '+f1(K.chipT)+'°C':'')+' · '+(K.ago<5?'vừa nhận':K.ago+' giây trước');   // (5.61) nhiệt độ chip C3
  $('icCn').className='ic'+(kOk&&K.ago<=60&&K.conn?'':' off');
  const on=s.acOn,m=s.acMode,noT=!on||m=='fan';
  $('acSt').innerHTML=ico(on?MICON[m]||'snow':'power')+'<span>'+(on?(MODE_ST[m]||m||'Đang chạy'):'Đang tắt')+'</span>';
