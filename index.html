@@ -500,6 +500,7 @@ input[type=text]{width:100%}
   <button class="row" type="button" data-sheet="sIr"><span class="ic"><svg class="i"><use href="#i-remote"/></svg></span><span class="tx"><span class="t">Remote máy lạnh</span><span class="d" id="dIr">--</span></span><span class="v"><svg class="i"><use href="#i-chev"/></svg></span></button>
   <button class="row" type="button" data-sheet="sFanIr"><span class="ic"><svg class="i"><use href="#i-fan"/></svg></span><span class="tx"><span class="t">Remote quạt</span><span class="d" id="dFanIr">--</span></span><span class="v"><svg class="i"><use href="#i-chev"/></svg></span></button>
   <button class="row" type="button" data-sheet="sTram"><span class="ic" id="icTram"><svg class="i"><use href="#i-remote"/></svg></span><span class="tx"><span class="t">Trạm hồng ngoại</span><span class="d" id="dTram">--</span></span><span class="v"><svg class="i"><use href="#i-chev"/></svg></span></button>
+  <div class="row static"><span class="ic off" id="icCn"><svg class="i"><use href="#i-chip"/></svg></span><span class="tx"><span class="t">Trạm CN105 (trong dàn lạnh)</span><span class="d" id="dCn">--</span></span></div>
  </div>
  <h3 class="gl">Thói quen trong nhà</h3>
  <div class="card list">
@@ -511,7 +512,7 @@ input[type=text]{width:100%}
  </div>
  <h3 class="gl">Tiền điện và vệ sinh</h3>
  <div class="card list">
-  <button class="row" type="button" data-sheet="sPower"><span class="ic"><svg class="i"><use href="#i-bolt"/></svg></span><span class="tx"><span class="t">Công suất và giá điện</span><span class="d" id="dPower">--</span></span><span class="v"><svg class="i"><use href="#i-chev"/></svg></span></button>
+  <button class="row" type="button" data-sheet="sPower"><span class="ic"><svg class="i"><use href="#i-bolt"/></svg></span><span class="tx"><span class="t">Giá điện</span><span class="d" id="dPower">--</span></span><span class="v"><svg class="i"><use href="#i-chev"/></svg></span></button>
   <button class="row" type="button" data-sheet="sFilter"><span class="ic"><svg class="i"><use href="#i-filter"/></svg></span><span class="tx"><span class="t">Nhắc vệ sinh sau mỗi</span><span class="d">Tính theo số giờ máy lạnh chạy</span></span><span class="v"><span id="vFilter">--</span><svg class="i"><use href="#i-chev"/></svg></span></button>
  </div>
  <h3 class="gl">Kết nối và thông báo</h3>
@@ -616,10 +617,9 @@ input[type=text]{width:100%}
   <p class="d">Điều khiển từ xa: nhắn /menu cho bot để hiện nút bấm (chỉ nhận lệnh từ Telegram của bạn).</p>
   <p class="msg"></p><div class="ft"><button class="btn ghost" type="button" id="tgTest">Gửi thử</button><button class="btn pri" type="button" data-save>Lưu</button></div></div>
 
- <div class="sheet" id="sPower" role="dialog" aria-modal="true" aria-labelledby="hPower"><div class="grip"></div><div class="sh"><h2 id="hPower">Công suất và giá điện</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
-  <div class="fld"><label for="pAc">Công suất máy lạnh<span class="d">Xem trên tem máy (1 HP khoảng 800–1.000 W)</span></label><div class="num"><input id="pAc" inputmode="numeric" type="text"><span>W</span></div></div>
+ <div class="sheet" id="sPower" role="dialog" aria-modal="true" aria-labelledby="hPower"><div class="grip"></div><div class="sh"><h2 id="hPower">Giá điện</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
+  <p class="d">Điện máy lạnh dùng tính theo công suất chính máy lạnh báo qua trạm CN105.</p>
   <div class="fld"><label for="pPrice">Giá điện<span class="d">Theo hóa đơn tiền điện</span></label><div class="num"><input id="pPrice" inputmode="numeric" type="text"><span>đ/kWh</span></div></div>
-  <div class="fld"><label for="pFan">Khi chỉ chạy quạt<span class="d">Thường khoảng 40 W</span></label><div class="num"><input id="pFan" inputmode="numeric" type="text"><span>W</span></div></div>
   <p class="msg"></p><div class="ft"><button class="btn" type="button" data-close>Hủy</button><button class="btn pri" type="button" data-save>Lưu</button></div></div>
  <div class="sheet" id="sSens" role="dialog" aria-modal="true" aria-labelledby="hSens"><div class="grip"></div><div class="sh"><h2 id="hSens">Bù nhiệt độ cảm biến</h2><button class="x" type="button" data-close aria-label="Đóng"><svg class="i"><use href="#i-close"/></svg></button></div>
   <p class="d">Bù tay = số nhiệt kế khác − số trên app. Độ ẩm tự tính lại.</p>
@@ -947,7 +947,7 @@ function presTxt(p){if(!C.autoAway)return 'Đang tắt: máy chạy như có ng�
 const vnd=n=>Math.round(n).toLocaleString('vi-VN')+' đ',kwh=wh=>(wh/1000).toFixed(wh<10000?2:1).replace('.',',')+' kWh';
 async function meter(){try{M=await j('/api/meter')}catch(e){return}
  const pr=M.price/1000;[['Day','dayWh'],['Mon','monWh'],['Prev','prevWh']].forEach(([k,f])=>{$('m'+k).textContent=vnd(M[f]*pr);$('k'+k).textContent=kwh(M[f])});
- $('dPower').textContent='Máy lạnh '+M.acW.toLocaleString('vi-VN')+' W · quạt '+M.fanW+' W · '+M.price.toLocaleString('vi-VN')+' đ/kWh';
+ $('dPower').textContent=(M.src=='cn105'?'Theo công suất máy lạnh báo (CN105)':M.src=='uoc'?'Đang ước theo '+M.acW.toLocaleString('vi-VN')+' W (mất CN105)':'Theo công suất cài sẵn')+' · '+M.price.toLocaleString('vi-VN')+' đ/kWh';   // (5.60)
  $('mNoTime').hidden=!!M.timeOk;chart();
  const h=Math.floor(M.runH),lim=M.filterH;$('vFilter').textContent=lim?lim+' giờ':'Không nhắc';
  $('fBar').hidden=!lim;$('fFill').style.width=lim?Math.min(100,M.runH/lim*100)+'%':'0';$('fBar').classList.toggle('due',!!M.filterDue);
@@ -1003,7 +1003,7 @@ const OPEN={
  sFanAuto:()=>{const P=FANI?'f2':'fan';$('hFanAuto').textContent='Tự điều khiển · '+FNAME[FANI];$('faLvD').textContent='Theo giờ ngủ ở tab Hẹn giờ';
   $('faOn').checked=!!C[P+'Auto'];stepper('faT1',C[P+'OnT']||29,24,35,1,deg);stepper('faT0',C[P+'OffT']||28,20,34,1,deg);
   stepper('faLv',C[P+'SleepLv']||4,1,(FDV()&&FDV().lv)||12,1,v=>'Mức '+v)},
- sMold:()=>{$('mOn').checked=!!C.moldOn;const L=[5,10,15,20,30].map(m=>[m,m+' phút']);if(!L.find(x=>x[0]==C.moldMin))L.push([C.moldMin,C.moldMin+' phút']);pills($('mMin'),L,C.moldMin)},
+ sMold:()=>{$('mOn').checked=!!C.moldOn;const L=[5,10,15,20,30,45,60].map(m=>[m,m+' phút']);if(!L.find(x=>x[0]==C.moldMin))L.push([C.moldMin,C.moldMin+' phút']);pills($('mMin'),L,C.moldMin)},
  sPause:()=>{const L=[[0,'Không tạm dừng'],[15,'15 phút'],[30,'30 phút'],[60,'1 giờ'],[120,'2 giờ']];if(!L.find(x=>x[0]==C.pauseMin))L.push([C.pauseMin,C.pauseMin+' phút']);pills($('pMin'),L,C.pauseMin);
   const G=[1,3,5,10].map(m=>[m,m+' phút']);if(!G.find(x=>x[0]==C.gapMin))G.push([C.gapMin,C.gapMin+' phút']);pills($('pGap'),G,C.gapMin)},
  sOn:()=>{tpick($('onT'),C.winStart);days($('onDays'),C.onWeek)},
@@ -1016,7 +1016,7 @@ const OPEN={
  sIr:()=>{const draw=()=>{const s=SY||{};$('irP').textContent=s.irProto?irName(s.irProto):'Chưa nhận';$('irL').textContent=s.irLast||'--';$('irN').textContent=s.irOn?(s.irTx||0)+' / '+(s.irRx||0):'--';$('irTest').disabled=!s.irProto};draw();sys().then(draw)},
  sCloud:()=>{$('cLan').hidden=MQ&&!lanOk;$('cMq').hidden=!MQ;$('pk').textContent='';$('pkQr').innerHTML='';cloudSt()},
  sTech:()=>{tech();sys().then(tech)},
- sPower:()=>{$('pAc').value=M?M.acW:'';$('pPrice').value=M?M.price:'';$('pFan').value=M?M.fanW:''},
+ sPower:()=>{$('pPrice').value=M?M.price:''},   // (5.60) chỉ còn giá điện
  sSens:()=>{stepper('tOf',C.tOff||0,-5,5,0.1,v=>(v>0?'+':v<0?'−':'')+f1(Math.abs(v))+'°C');
   $('cgBox').hidden=C.cgAuto==null;$('cgOn').checked=!!C.cgAuto;$('cgTx').textContent=cgTxt();   // (5.7)$('aiInfo').textContent='Dữ liệu cho AI tự học: đang tải…';   // (5.6)
   j('/api/ai/info').then(x=>{$('aiInfo').textContent='Dữ liệu cho AI tự học: '+x.pts.toLocaleString('vi-VN')+' điểm (5 phút / điểm, khoảng '+Math.floor(x.pts*x.stepS/86400)+' ngày) · '+x.ev+' lần chỉnh tay'+(x.ref!=null?' · '+x.ref+' điểm CGDK2':'')}).catch(()=>{$('aiInfo').textContent='Dữ liệu cho AI tự học: chỉ xem được khi ở trong WiFi nhà'})},
@@ -1025,10 +1025,9 @@ const OPEN={
 async function saveMeter(o,s){const m=s.querySelector('.msg');m.textContent='Đang lưu…';
  try{const r=await post('/api/meter',o);if(!r.ok)throw new Error(await r.text());M=await r.json();closeSheet();meter();toast('Đã lưu')}catch(e){m.textContent='Chưa lưu được: '+(e.message||'mất kết nối')}}
 const SAVE={
- sPower:s=>{const a=parseInt($('pAc').value),p=parseInt($('pPrice').value),f=parseInt($('pFan').value);
-  if(!(a>=100&&a<=6000)){s.querySelector('.msg').textContent='Công suất máy lạnh từ 100 đến 6000 W';return}
+ sPower:s=>{const p=parseInt($('pPrice').value);   // (5.60) chỉ lưu giá điện
   if(!(p>=500&&p<=20000)){s.querySelector('.msg').textContent='Giá điện từ 500 đến 20.000 đ/kWh';return}
-  saveMeter({acW:a,price:p,fanW:f>=5&&f<=300?f:40},s)},
+  saveMeter({price:p},s)},
  sSens:s=>save({tOff:+$('tOf').dataset.v,...(C.cgAuto!=null?{cgAuto:$('cgOn').checked}:{})},s),
  sFilter:s=>saveMeter({filterH:+$('fH').dataset.v},s),
  sCool:s=>{const b1=+$('b1').dataset.v,b2=+$('b2').dataset.v;if(b2<=b1){s.querySelector('.msg').textContent='Mức quạt Cao phải lớn hơn mức quạt Vừa';return}
@@ -1138,8 +1137,14 @@ async function st(){let s;try{s=S=await j(window.AndroidLan&&!document.hidden&&(
  if(R){const e=R.empty,P=R.pir,pm=P&&P.ever?(P.ago>=0&&P.ago<10?' · PIR thấy cử động':' · PIR yên'):'';   // (5.14) gộp radar + PIR; (5.36) hiện 10 giây (trước 2 phút)
   const en=R.se!=null&&R.me!=null?' · yên '+R.se+' · động '+R.me:'';   // (5.51) cường độ mục tiêu mạnh nhất (0-100)
   $('vRad').textContent=!R.ok?'Radar mất tín hiệu':R.p?'Có người'+(R.dd?' · cách '+f1(R.dd/100)+' m':'')+en+pm:'Phòng trống'+(e>=3600?' '+Math.floor(e/3600)+' giờ '+Math.floor(e%3600/60)+' phút':e>=60?' '+Math.floor(e/60)+' phút':'')+en+pm}
- const F=s.ref,fOk=F&&F.ago>=0&&F.t!=null;$('vRef').hidden=!fOk;   // (5.14) CGDK2 ở cửa (trạm cảm biến)
- if(fOk)$('vRef').textContent='Gió ra: '+f1(F.t)+'° · '+Math.round(F.rh)+'%'+(F.ago>600?' · '+Math.round(F.ago/60)+' phút trước':s.t!=null?' · chênh '+f1(s.t-F.t)+'°'+(F.vLvl>=0?' · quạt '+['Vừa','Vừa cao','Cao'][F.vLvl]:''):'');   // (5.24) CGDK2 ở họng gió
+ const K=s.cn105,kOk=K&&K.ago!=null,kAgo=x=>x<3600?Math.round(x/60)+' phút':Math.round(x/3600)+' giờ';$('vRef').hidden=!kOk;   // (5.60) máy lạnh tự báo qua trạm CN105 (thay số gió ra CGDK2)
+ if(kOk){const KM={1:'Sưởi',2:'Hút ẩm',3:'Làm lạnh',7:'Chỉ thổi gió',8:'Tự động'};
+  $('vRef').textContent=K.ago>60?'Mất liên lạc trạm CN105 · '+kAgo(K.ago)+' trước':!K.conn?'Trạm CN105 chưa đọc được máy lạnh':
+   'Máy lạnh báo: '+(K.power?'Bật · '+(KM[K.mode]||'chế độ '+K.mode)+(K.setT!=null&&K.mode!=7?' '+f1(K.setT).replace(',0','')+'°':''):'Tắt')+
+   (K.roomT!=null?' · phòng '+f1(K.roomT)+'°':'')+(K.powerW!=null?' · '+K.powerW+' W':'')}
+ $('dCn').textContent=!kOk?'Chưa thấy trạm (trạm báo về mỗi 15 giây)':K.ago>60?'Mất liên lạc '+kAgo(K.ago)+' · bản '+K.fw:   // (5.60) Cài đặt: trạng thái trạm CN105
+  'Đang liên lạc qua '+(K.via=='wifi'?'WiFi nhà':'ESP-NOW (sóng '+K.rssi+' dBm)')+' · '+(K.conn?'đọc được máy lạnh':'chưa đọc được máy lạnh')+' · bản '+K.fw+' · '+(K.ago<5?'vừa nhận':K.ago+' giây trước');
+ $('icCn').className='ic'+(kOk&&K.ago<=60&&K.conn?'':' off');
  const on=s.acOn,m=s.acMode,noT=!on||m=='fan';
  $('acSt').innerHTML=ico(on?MICON[m]||'snow':'power')+'<span>'+(on?(MODE_ST[m]||m||'Đang chạy'):'Đang tắt')+'</span>';
  $('pwr').classList.toggle('on',!!on);$('pwr').setAttribute('aria-label',on?'Tắt máy lạnh':'Bật máy lạnh');
