@@ -501,6 +501,7 @@ input[type=text]{width:100%}
   <button class="row" type="button" data-sheet="sFanIr"><span class="ic"><svg class="i"><use href="#i-fan"/></svg></span><span class="tx"><span class="t">Remote quạt</span><span class="d" id="dFanIr">--</span></span><span class="v"><svg class="i"><use href="#i-chev"/></svg></span></button>
   <button class="row" type="button" data-sheet="sTram"><span class="ic" id="icTram"><svg class="i"><use href="#i-remote"/></svg></span><span class="tx"><span class="t">Trạm hồng ngoại</span><span class="d" id="dTram">--</span></span><span class="v"><svg class="i"><use href="#i-chev"/></svg></span></button>
   <div class="row static"><span class="ic off" id="icCn"><svg class="i"><use href="#i-chip"/></svg></span><span class="tx"><span class="t">Trạm CN105 (trong dàn lạnh)</span><span class="d" id="dCn">--</span></span></div>
+  <div class="row static" style="gap:8px"><button class="btn" type="button" id="cnRst" style="flex:1;margin:0">Khởi động lại trạm</button><button class="btn" type="button" id="cnAp" style="flex:1;margin:0">Bật WiFi cài đặt của trạm</button></div>
  </div>
  <h3 class="gl">Thói quen trong nhà</h3>
  <div class="card list">
@@ -968,6 +969,9 @@ function chart(){$('cCard').hidden=!(M&&M.days);if($('cCard').hidden)return;cons
  const used=arr.filter(x=>x>0),tot=arr.reduce((a,b)=>a+b,0);
  $('cSum').textContent=(isD?'30 ngày: ':'12 tháng: ')+vnd(tot*pr)+' · trung bình '+vnd(used.length?tot/used.length*pr:0)+(isD?' mỗi ngày có chạy':' mỗi tháng có chạy')}
 $('cSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{CV=b.dataset.v;CI=-1;$('cSeg').querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x==b);x.setAttribute('aria-checked',x==b)});chart()});
+async function cnCmd(c,ok){try{const r=await post('/api/cn105/cmd',{cmd:c});toast(r.ok?ok:await r.text(),3500)}catch(e){toast('Không kết nối được ESP32',3000)}}   // (5.63) lệnh xuống trạm CN105
+twice($('cnRst'),'Bấm lần nữa: khởi động lại trạm',()=>cnCmd('restart','Đã gửi, trạm khởi động lại trong khoảng 1 phút'));
+twice($('cnAp'),'Bấm lần nữa: bật WiFi cài đặt',()=>cnCmd('ap','Đã gửi. Điện thoại vào WiFi SmartAC-CN105 (không mật khẩu), mở http://192.168.4.1'));
 twice($('fReset'),'Bấm lần nữa: đếm lại giờ chạy từ 0',async()=>{try{await post('/api/filterreset',{});toast('Đã ghi nhận, đếm lại từ 0')}catch(e){toast('Không kết nối được ESP32',3000)}meter();st()});
 let LOG=[],logV='c';
 const LOG_C=/^(Lệnh tay|Tự động|Bấm remote|Bỏ tạm dừng|Bật Vắng|Tắt Vắng)/;
