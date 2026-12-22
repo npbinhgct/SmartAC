@@ -761,6 +761,9 @@ async function mqReq(op,body){const c=cfgGet();if(!await mqReady()){lanProbe();r
 // ---- App Android cũ: ở nhà gọi thẳng ESP32 qua WiFi (app làm hộ, trang https không gọi được http trong nhà) ----
 // ESP32 gửi IP của nó trong trạng thái qua MQTT; gọi được IP đó trong 1,5 giây = đang ở nhà.
 const LAN=window.AndroidLan||null;let lanIp='',lanOk=false,lanPend={},lanSeq=0,lanBusy=false;
+// (5.75) App Android bản 7+: rung nhẹ khi chạm nút để biết đã bấm (chỉ trong app; trình duyệt / app cũ không rung)
+if(LAN&&typeof LAN.rung=='function')document.addEventListener('click',e=>{for(let el=e.target;el&&el!==document.body;el=el.parentElement){
+ if(el.onclick||el.matches('button,a,input,select,label,[role=button],[role=radio],[role=switch]')){try{LAN.rung()}catch(_){}return}}},true);
 try{lanIp=localStorage.getItem('lanIp')||''}catch(e){}
 window.lanCb=(id,code,b)=>{const r=lanPend[id];if(r){delete lanPend[id];r(new Res(code,b))}};
 function lanReq(method,path,body,ms){return new Promise(res=>{const id=++lanSeq;lanPend[id]=res;LAN.req(id,method,'http://'+lanIp+path,body||'',ms||5000)})}
