@@ -280,6 +280,7 @@ input[type=text]{width:100%}
 </header>
 
 <p class="note red" id="bSafe" hidden><svg class="i"><use href="#i-warn"/></svg><span>ESP32 đã tự khởi động lại nhiều lần nên đang ở chế độ an toàn: tạm tắt tự động, chưa điều khiển máy lạnh.</span><button class="btn sm" id="bNormal" type="button">Chạy lại</button></p>
+<p class="note red" id="bWarn" hidden><svg class="i"><use href="#i-warn"/></svg><span id="warnTx"></span></p>
 <a class="note org" id="bIr" href="#set" hidden><svg class="i"><use href="#i-remote"/></svg><span style="flex:1">ESP32 chưa học remote máy lạnh: chĩa remote máy lạnh về phía trạm hồng ngoại, bấm 1 nút bất kỳ.</span><svg class="i"><use href="#i-chev"/></svg></a>
 
 <!-- ===== 1. Máy lạnh (3.1: điều khiển + tự điều khiển của máy lạnh) ===== -->
@@ -1139,6 +1140,7 @@ async function st(){let s;try{s=S=await j(window.AndroidLan&&!document.hidden&&(
  const where=!MQ?'Trong mạng nhà':lanOk?'Trong nhà · WiFi':off?'ESP32 ngoại tuyến · số liệu lúc':'Qua Internet';
  $('dot').className='dot'+(off?' off':'');$('connTx').textContent=s.time&&s.time!='--:--'?where+(off?' ':' · ')+s.time:where;
  $('bSafe').hidden=!s.safeMode;
+ $('bWarn').hidden=!(s.warn&&s.warn.length);$('warnTx').textContent=(s.warn||[]).join('. ');
  $('vSrc').textContent=s.src?'Trong phòng · '+s.src:'Trong phòng';$('vT').textContent=f1(s.t)+'°';$('vH').textContent=s.rh==null?'--%':Math.round(s.rh)+'%';
  const tg=rhTag(s.rh);$('vHtag').textContent=tg[0];$('vHtag').className='tag'+(tg[1]?' '+tg[1]:'');
  $('vMore').textContent='Cảm giác '+f1(s.feels)+'° · điểm sương '+f1(s.dew)+'°';
