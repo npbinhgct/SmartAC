@@ -1017,7 +1017,7 @@ const OPEN={
   pills($('aAfter'),[[10,'10 phút'],[20,'20 phút'],[30,'30 phút'],[45,'45 phút'],[60,'1 giờ']].concat([10,20,30,45,60].includes(+C.awayAfter)?[]:[[C.awayAfter,C.awayAfter+' phút']]),C.awayAfter||20);
   $('aRadBox').hidden=C.radGate==null;if(C.radGate!=null)pills($('aRad'),[[4,'3,75 m'],[5,'4,5 m'],[6,'5,25 m'],[8,'Tối đa 6,75 m']].concat([4,5,6,8].includes(+C.radGate)?[]:[[C.radGate,f1(C.radGate*0.75+0.75)+' m']]),C.radGate);   // (5.4)
   if(C.radGate!=null)radSelDraw()},
- sFanAuto:()=>{const P=FANI?'f2':'fan';$('hFanAuto').textContent='Tự điều khiển · '+FNAME[FANI];$('faLvD').textContent='Theo giờ ngủ ở tab Hẹn giờ';
+ sFanAuto:()=>{const P=FANI?'f2':'fan';$('hFanAuto').textContent='Tự điều khiển · '+FNAME[FANI];$('faLvD').textContent='Không vượt mức này';
   $('faOn').checked=!!C[P+'Auto'];stepper('faT1',C[P+'OnT']||29,24,35,1,deg);stepper('faT0',C[P+'OffT']||28,20,34,1,deg);
   stepper('faLv',C[P+'SleepLv']||4,1,(FDV()&&FDV().lv)||12,1,v=>'Mức '+v)},
  sMold:()=>{$('mOn').checked=!!C.moldOn;const L=[5,10,15,20,30,45,60].map(m=>[m,m+' phút']);if(!L.find(x=>x[0]==C.moldMin))L.push([C.moldMin,C.moldMin+' phút']);pills($('mMin'),L,C.moldMin)},
@@ -1212,7 +1212,7 @@ function fill(){if(C.autoOn==null)return;
  $('icFanAuto').closest('.row').hidden=C.f2Auto==null;   // (4.4) chỉ còn quạt AND-DECO (khóa f2...)
  {const P='f2';
  $('vFanAuto').textContent=C[P+'Auto']?'Bật':'Tắt';$('icFanAuto').className='ic'+(C[P+'Auto']?'':' off');
- $('dFanAuto').textContent='Bật theo máy lạnh · máy lạnh tắt thì bật khi phòng nóng từ '+C[P+'OnT']+'°C'}
+ $('dFanAuto').textContent='Bật theo máy lạnh · gió theo nhiệt độ phòng'}
  $('vMold').textContent=C.moldOn?C.moldMin+' phút':'Tắt';$('icMold').className='ic'+(C.moldOn?'':' off');
  $('vPause').textContent=C.pauseMin?(C.pauseMin>=60&&C.pauseMin%60==0?C.pauseMin/60+' giờ':C.pauseMin+' phút'):'Không';
  $('vTg').textContent=!C.tgOn?'Chưa cài':TGM[+C.tgMode][1];$('vTg').parentNode.className='v'+(C.tgOn?'':' mut');$('icTg').className='ic'+(C.tgOn&&+C.tgMode?'':' off');
