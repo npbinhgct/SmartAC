@@ -381,14 +381,14 @@ input[type=text]{width:100%}
   <div class="row" id="awDet" role="button" tabindex="0" style="padding:0"><span class="ic" id="icAway"><svg class="i"><use href="#i-wifi"/></svg></span><span class="tx"><span class="t">Tự nhận biết khi ra khỏi nhà</span><span class="d" id="dAway">--</span></span><label class="sw"><input type="checkbox" id="qAway" aria-label="Tự nhận biết khi ra khỏi nhà"><span></span></label></div>
   <p class="note org" id="awAutoOff" hidden style="margin:0"><svg class="i"><use href="#i-info"/></svg><span>Cần bật Máy lạnh tự điều khiển</span></p>
  </div>
- <div id="preG" hidden><h3 class="gl">Làm mát trước khi về</h3>
- <div class="card">
+ <h3 class="gl" id="preH" hidden>Làm mát trước khi về</h3>
+ <div class="card" id="preG" hidden>
   <div class="row static"><span class="tx"><span class="t">Bật máy trước giờ về</span><span class="d" id="preD">--</span></span><label class="sw"><input type="checkbox" data-k="preOn" aria-label="Làm mát trước khi về"><span></span></label></div>
   <div class="awsub" id="preS">
    <div class="row static"><span class="tx"><span class="t">Giờ về</span></span><input class="tin" type="time" step="300" min="03:00" max="23:00" data-k="preAt" aria-label="Giờ về"></div>
-   <div class="chips" id="preDays" style="margin:8px 0 6px"></div>
+   <div class="chips" id="preDays" style="margin:8px 0 6px;grid-template-columns:repeat(7,1fr);gap:5px"></div>
   </div>
- </div></div>
+ </div>
  <h3 class="gl">Máy lạnh khi vắng nhà</h3>
  <div class="card">
   <div class="seg" role="radiogroup" aria-label="Máy lạnh khi vắng nhà" id="awAcSeg" data-k="awAc"><button type="button" role="radio" data-v="0">Tắt</button><button type="button" role="radio" data-v="1">Thông minh</button><button type="button" role="radio" data-v="2">Chạy tay</button></div>
@@ -1078,9 +1078,9 @@ function awDraw(){if(C.awAc==null)return;const p=$('p-away');
  p.querySelectorAll('.seg[data-k]').forEach(e=>segOn(e,+C[e.dataset.k]));
  p.querySelectorAll('input[type=checkbox][data-k]').forEach(e=>e.checked=!!+C[e.dataset.k]);
  p.querySelectorAll('input[type=time][data-k]').forEach(e=>{if(document.activeElement!==e)e.value=C[e.dataset.k]||''});
- $('preG').hidden=C.preOn==null;if(C.preOn!=null){const q=S.pre||{};$('preS').hidden=!+C.preOn;   // (5.84)
-  $('preD').textContent=!+C.preOn?'Hạ dần tới '+C.coolTemp+'°C':q.act?'Đang làm mát, đặt '+q.set+'°C':'Hạ dần tới '+C.coolTemp+'°C · bật trước khoảng '+(q.lead||60)+' phút';
-  $('preDays').innerHTML=[[1,'T2'],[2,'T3'],[3,'T4'],[4,'T5'],[5,'T6'],[6,'T7'],[0,'CN']].map(([d,n])=>{const o=C.preDays>>d&1;return '<button type="button" class="'+(o?'on':'')+'" aria-pressed="'+!!o+'" data-v="'+d+'">'+n+'</button>'}).join('');
+ $('preH').hidden=$('preG').hidden=C.preOn==null;if(C.preOn!=null){const q=S.pre||{};$('preS').hidden=!+C.preOn;   // (5.84)
+  $('preD').textContent=!+C.preOn?'Hạ dần tới '+C.coolTemp+'°C':q.act?'Đang làm mát, đặt '+q.set+'°C':'Hạ dần tới '+C.coolTemp+'°C · trước ~'+Math.round((q.lead||60)/5)*5+' phút';
+  $('preDays').innerHTML=[[1,'T2'],[2,'T3'],[3,'T4'],[4,'T5'],[5,'T6'],[6,'T7'],[0,'CN']].map(([d,n])=>{const o=C.preDays>>d&1;return '<button type="button" class="'+(o?'on':'')+'" style="min-height:40px;padding:0" aria-pressed="'+!!o+'" data-v="'+d+'">'+n+'</button>'}).join('');
   $('preDays').querySelectorAll('button').forEach(b=>b.onclick=()=>awSet('preDays',C.preDays^(1<<+b.dataset.v),true))}
  const a=+C.awAc,m=AW_MODE[+C.awMode]||'dry';
  [0,1,2].forEach(i=>$('awAc'+i).hidden=a!=i);
